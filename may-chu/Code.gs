@@ -1,0 +1,566 @@
+/* =====================================================================
+   PHYSI-ZONE 11 – Máy chủ dữ liệu (Google Apps Script gắn với Google Sheet)
+   1) Đổi mật khẩu giáo viên ở dòng dưới (dùng cho lần đầu; sau đó đổi trong app).
+   2) Triển khai > Tùy chọn triển khai mới > Ứng dụng web:
+      Thực thi với tư cách: Tôi; Người có quyền truy cập: Bất kỳ ai.
+   3) Sao chép URL /exec, dán vào BACKEND_URL trong index.html.
+   ===================================================================== */
+var TEACHER_PASS = 'doi-mat-khau-nay';
+
+function doGet() {
+  return ContentService.createTextOutput('PHYSI-ZONE 11: máy chủ đang chạy.');
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var out;
+  try {
+    lock.waitLock(60000);
+    var req = JSON.parse(e.postData.contents);
+    var st = new SheetStore();
+    var data = CORE.handle(st, req);
+    st.flush();
+    out = { data: data };
+  } catch (err) {
+    out = { error: String(err && err.message || err) };
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* Lưu dạng khoá – giá trị trong trang tính "data"; giá trị dài được chia nhiều ô. */
+function SheetStore() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  this.sh = ss.getSheetByName('data') || ss.insertSheet('data');
+  var v = this.sh.getDataRange().getValues();
+  this.rows = {}; this.cache = {}; this.dirty = {}; this.last = 0;
+  for (var i = 0; i < v.length; i++) {
+    var k = String(v[i][0] || '');
+    if (!k) continue;
+    this.rows[k] = i + 1; this.last = i + 1;
+    this.cache[k] = v[i].slice(1).map(function (c) { return String(c).replace(/^~/, ''); }).join('');
+  }
+  if (v.length && !v[0][0]) this.last = Math.max(this.last, 0);
+  this.demo = false; this.defaultPass = TEACHER_PASS;
+}
+SheetStore.prototype.get = function (k) { var s = this.cache[k]; return s ? JSON.parse(s) : null; };
+SheetStore.prototype.set = function (k, val) { this.cache[k] = JSON.stringify(val); this.dirty[k] = true; };
+SheetStore.prototype.keys = function (p) { var c = this.cache; return Object.keys(c).filter(function (k) { return k.indexOf(p) === 0 && c[k]; }); };
+SheetStore.prototype.now = function () { return Date.now(); };
+SheetStore.prototype.flush = function () {
+  var CH = 40000;
+  for (var k in this.dirty) {
+    var s = this.cache[k], parts = [k];
+    for (var i = 0; i < s.length; i += CH) parts.push('~' + s.substring(i, i + CH));
+    var row = this.rows[k];
+    if (!row) { row = ++this.last; this.rows[k] = row; }
+    var lc = this.sh.getLastColumn();
+    if (lc > 1) this.sh.getRange(row, 2, 1, lc - 1).clearContent();
+    this.sh.getRange(row, 1, 1, parts.length).setNumberFormat('@').setValues([parts]);
+  }
+};
+
+/* ===== CORE: logic dùng chung cho chế độ thử (trình duyệt) và Google Apps Script ===== */
+var CORE = (function () {
+  var PTS = { mc: 0.5, tf: 0.25, sa: 0.5 };
+  var NEED = { mc: 10, tf: 2, sa: 6 };
+  var BOOK = 'https://nguyenthithuandhsphn-tech.github.io/Song_11/';
+  var LESSONS = [
+    'Bài 8. Mô tả sóng',
+    'Bài 9. Sóng ngang. Sóng dọc. Sự truyền năng lượng của sóng cơ',
+    'Bài 10. Thực hành: Đo tần số của sóng âm',
+    'Bài 11. Sóng điện từ',
+    'Bài 12. Giao thoa sóng',
+    'Bài 13. Sóng dừng',
+    'Bài 14. Bài tập về sóng',
+    'Bài 15. Thực hành: Đo tốc độ truyền âm',
+    'Luyện tập Chương II. Sóng',
+    'Ôn tập Chương II. Sóng'
+  ];
+
+  function code(n) {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+  function norm(s) { return String(s == null ? '' : s).trim().toUpperCase(); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function seed(st, demo) {
+    if (!st.get('settings')) st.set('settings', { matrix: { B: 11, H: 7 }, missing: 'zero', showKey: true, pass: st.defaultPass || '1234' });
+    var s0 = st.get('settings');
+    if (s0.teacher === undefined || s0.school === undefined) {
+      if (s0.teacher === undefined) s0.teacher = 'Nguyễn Thị Thuận';
+      if (s0.school === undefined) s0.school = 'Trường THPT Gia Viễn B';
+      st.set('settings', s0);
+    }
+    if (!st.get('classes')) {
+      var cls = ['11A1', '11A4', '11A5', '11A6'].map(function (n) {
+        return { id: code(6), name: n, code: n + '-' + code(3), students: [], comments: {} };
+      });
+      if (demo) cls[0].students = [
+        { stt: 1, name: 'Nguyễn Văn An (HS thử)', code: 'HS01' },
+        { stt: 2, name: 'Trần Thị Bình (HS thử)', code: 'HS02' },
+        { stt: 3, name: 'Lê Minh Châu (HS thử)', code: 'HS03' }
+      ];
+      st.set('classes', cls);
+    }
+    for (var i = 1; i <= 10; i++) {
+      if (!st.get('phieu:' + i)) st.set('phieu:' + i, {
+        id: i, week: Math.ceil(i / 2), lesson: LESSONS[i - 1], book: BOOK, minutes: 20,
+        approved: false, questions: (typeof BANK !== 'undefined' && BANK[i]) ? clone(BANK[i]) : [], open: {}
+      });
+    }
+  }
+
+  function allPhieu(st) { var a = []; for (var i = 1; i <= 10; i++) a.push(st.get('phieu:' + i)); return a; }
+
+  /* ----- Kiểm tra phiếu ----- */
+  function validate(p, matrix) {
+    var errs = [], cnt = { mc: 0, tf: 0, sa: 0 }, lv = { B: 0, H: 0 };
+    (p.questions || []).forEach(function (q, i) {
+      var n = 'Câu ' + (i + 1);
+      cnt[q.type] = (cnt[q.type] || 0) + 1;
+      if (q.level === 'B' || q.level === 'H') lv[q.level]++; else errs.push(n + ': chưa có mức độ.');
+      if (!String(q.text || '').trim()) errs.push(n + ': chưa có nội dung.');
+      if (q.type === 'mc') {
+        if (!q.options || q.options.length !== 4 || q.options.some(function (o) { return !String(o).trim(); })) errs.push(n + ': cần đủ 4 phương án A, B, C, D.');
+        if (!(q.key >= 0 && q.key <= 3)) errs.push(n + ': chưa có đáp án.');
+      } else if (q.type === 'tf') {
+        if (!q.statements || q.statements.length !== 4 || q.statements.some(function (o) { return !String(o).trim(); })) errs.push(n + ': cần đủ 4 ý a, b, c, d.');
+        if (!q.key || q.key.length !== 4 || q.key.some(function (k) { return k !== true && k !== false; })) errs.push(n + ': chưa đủ đáp án Đ/S cho 4 ý.');
+      } else if (q.type === 'sa') {
+        if (!isFinite(parseNum(q.key))) errs.push(n + ': đáp án phải là một số.');
+      }
+    });
+    if (cnt.mc !== NEED.mc) errs.push('Phần I cần ' + NEED.mc + ' câu trắc nghiệm nhiều lựa chọn (đang có ' + cnt.mc + ').');
+    if (cnt.tf !== NEED.tf) errs.push('Phần II cần ' + NEED.tf + ' câu Đúng/Sai (đang có ' + cnt.tf + ').');
+    if (cnt.sa !== NEED.sa) errs.push('Phần III cần ' + NEED.sa + ' câu trả lời ngắn (đang có ' + cnt.sa + ').');
+    if (matrix && (lv.B !== matrix.B || lv.H !== matrix.H)) errs.push('Ma trận yêu cầu ' + matrix.B + ' Biết – ' + matrix.H + ' Hiểu (đang có ' + lv.B + ' Biết – ' + lv.H + ' Hiểu).');
+    return { ok: errs.length === 0, errs: errs, cnt: cnt, lv: lv };
+  }
+
+  /* ----- Chấm điểm ----- */
+  function parseNum(v) {
+    if (typeof v === 'number') return v;
+    var s = String(v == null ? '' : v).trim().replace(/\s/g, '').replace(',', '.');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function decimals(v) { var s = String(v).replace(',', '.'); var i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
+  function saOk(ans, key, tol) {
+    var a = parseNum(ans), k = parseNum(key);
+    if (!isFinite(a) || !isFinite(k)) return false;
+    if (tol) return Math.abs(a - k) <= Math.abs(tol) + 1e-9;
+    var d = decimals(key), f = Math.pow(10, d);
+    return Math.round(a * f) === Math.round(k * f);
+  }
+  function grade(p, answers) {
+    var total = 0, detail = {};
+    p.questions.forEach(function (q) {
+      var a = answers ? answers[q.id] : undefined, d;
+      if (q.type === 'mc') { var ok = a === q.key; d = { ok: ok, pts: ok ? PTS.mc : 0, a: a }; }
+      else if (q.type === 'tf') {
+        var items = [0, 1, 2, 3].map(function (i) { return a && (a[i] === true || a[i] === false) ? a[i] === q.key[i] : false; });
+        var c = items.filter(Boolean).length; d = { ok: c === 4, n: c, items: items, pts: c * PTS.tf, a: a };
+      } else { var ok2 = a != null && a !== '' && saOk(a, q.key, q.tol); d = { ok: ok2, pts: ok2 ? PTS.sa : 0, a: a }; }
+      detail[q.id] = d; total += d.pts;
+    });
+    return { score: Math.round(total * 100) / 100, detail: detail };
+  }
+
+  function publicQ(q) {
+    var o = { id: q.id, type: q.type, text: q.text, level: q.level };
+    if (q.type === 'mc') o.options = q.options;
+    if (q.type === 'tf') o.statements = q.statements;
+    if (q.img) o.img = q.img;
+    return o;
+  }
+
+  function findStudent(st, clsCode, stCode) {
+    var cls = st.get('classes') || [];
+    var c = cls.filter(function (x) { return norm(x.code) === norm(clsCode); })[0];
+    if (!c) throw new Error('Không tìm thấy lớp có mã "' + clsCode + '".');
+    var s = c.students.filter(function (x) { return norm(x.code) === norm(stCode); })[0];
+    if (!s) throw new Error('Mã học sinh không có trong danh sách lớp ' + c.name + '.');
+    return { c: c, s: s };
+  }
+
+  function stateFor(p, c, settings, sub) {
+    if (!p.approved || !p.open || !p.open[c.id]) return 'hidden';
+    if (sub && sub.submittedAt) return 'done';
+    if (p.open[c.id] === 'open') return 'open';
+    if (settings.missing === 'makeup') return 'makeup';
+    return 'closed';
+  }
+
+  function review(p, sub, showKey) {
+    return {
+      score: sub.score, submittedAt: sub.submittedAt, detail: sub.detail, showKey: !!showKey,
+      questions: p.questions.map(function (q) {
+        var o = publicQ(q);
+        if (showKey) { o.key = q.key; o.explain = q.explain; }
+        return o;
+      })
+    };
+  }
+
+  function auth(st, pass) {
+    var s = st.get('settings');
+    if (!pass || String(pass) !== String(s.pass)) throw new Error('Mật khẩu giáo viên không đúng.');
+  }
+
+  function handle(st, req) {
+    var a = req.action, s, c, p, sub, subs, key, f;
+    seed(st, st.demo);
+    var settings = st.get('settings');
+    if (a === 'ping') return { ok: true };
+    if (a === 'visit') {
+      var sv = st.get('stats') || { total: 0, days: {} }, day = String(req.day || '').slice(0, 10);
+      if (req.count) {
+        sv.total++; if (day) sv.days[day] = (sv.days[day] || 0) + 1;
+        var ks = Object.keys(sv.days).sort(); while (ks.length > 60) delete sv.days[ks.shift()];
+        st.set('stats', sv);
+      }
+      return { total: sv.total, today: sv.days[day] || 0 };
+    }
+    if (a.indexOf('t.') === 0) auth(st, req.pass);
+
+    switch (a) {
+      case 't.load':
+        var out = { settings: clone(settings), classes: st.get('classes'), phieu: allPhieu(st), subs: {} };
+        delete out.settings.pass;
+        st.keys('sub:').forEach(function (k) { out.subs[k] = st.get(k); });
+        out.honors = {}; st.keys('honor:').forEach(function (k) { out.honors[k.slice(6)] = st.get(k); });
+        return out;
+      case 't.saveClasses':
+        st.set('classes', req.classes); return { ok: true };
+      case 't.savePhieu':
+        p = req.phieu;
+        if (!(p.id >= 1 && p.id <= 10)) throw new Error('Số phiếu không hợp lệ.');
+        if (p.approved && !validate(p, settings.matrix).ok) p.approved = false;
+        st.set('phieu:' + p.id, p); return { ok: true, phieu: p };
+      case 't.saveSettings':
+        var ns = req.settings; ns.pass = req.newPass ? String(req.newPass) : settings.pass;
+        st.set('settings', ns); return { ok: true };
+      case 't.resetSub':
+        key = 'sub:' + req.classId + ':' + req.pid; subs = st.get(key) || {};
+        delete subs[norm(req.code)]; st.set(key, subs); return { ok: true };
+
+      case 't.publishHonor':
+        key = 'honor:' + req.classId; var hs = (st.get(key) || []).filter(function (h) { return h.id !== req.honor.id; });
+        hs.unshift(req.honor); st.set(key, hs.slice(0, 30)); return { ok: true, honors: hs.slice(0, 30) };
+      case 't.delHonor':
+        key = 'honor:' + req.classId; st.set(key, (st.get(key) || []).filter(function (h) { return h.id !== req.id; })); return { ok: true };
+
+      case 's.login':
+        f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
+        var list = allPhieu(st).map(function (p) {
+          var sb = (st.get('sub:' + c.id + ':' + p.id) || {})[norm(s.code)];
+          var stt = stateFor(p, c, settings, sb);
+          if (stt === 'hidden') return null;
+          return { id: p.id, week: p.week, lesson: p.lesson, book: p.book, minutes: p.minutes, state: stt,
+            score: sb && sb.submittedAt ? sb.score : null, startedAt: sb ? sb.startedAt : null };
+        }).filter(Boolean);
+        return { student: s, cls: { id: c.id, name: c.name, code: c.code }, list: list, missing: settings.missing, honors: st.get('honor:' + c.id) || [] };
+
+      case 's.start':
+        f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
+        p = st.get('phieu:' + req.pid); key = 'sub:' + c.id + ':' + p.id; subs = st.get(key) || {};
+        sub = subs[norm(s.code)];
+        var stt2 = stateFor(p, c, settings, sub);
+        if (stt2 === 'done') throw new Error('Em đã nộp phiếu này.');
+        if (stt2 !== 'open' && stt2 !== 'makeup') throw new Error('Phiếu chưa mở hoặc đã đóng.');
+        if (!sub) { sub = { startedAt: st.now(), makeup: stt2 === 'makeup' }; subs[norm(s.code)] = sub; st.set(key, subs); }
+        return { phieu: { id: p.id, lesson: p.lesson, book: p.book, minutes: p.minutes }, questions: p.questions.map(publicQ), startedAt: sub.startedAt, now: st.now() };
+
+      case 's.submit':
+        f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
+        p = st.get('phieu:' + req.pid); key = 'sub:' + c.id + ':' + p.id; subs = st.get(key) || {};
+        sub = subs[norm(s.code)];
+        if (!sub) throw new Error('Em chưa bắt đầu phiếu này.');
+        if (sub.submittedAt) return review(p, sub, settings.showKey);
+        var g = grade(p, req.answers || {});
+        sub.submittedAt = st.now(); sub.score = g.score; sub.detail = g.detail;
+        sub.late = sub.submittedAt - sub.startedAt > (p.minutes * 60 + 120) * 1000;
+        subs[norm(s.code)] = sub; st.set(key, subs);
+        return review(p, sub, settings.showKey);
+
+      case 's.result':
+        f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
+        p = st.get('phieu:' + req.pid);
+        sub = (st.get('sub:' + c.id + ':' + p.id) || {})[norm(s.code)];
+        if (!sub || !sub.submittedAt) throw new Error('Chưa có kết quả.');
+        return review(p, sub, settings.showKey);
+    }
+    throw new Error('Yêu cầu không hợp lệ: ' + a);
+  }
+
+  return { handle: handle, validate: validate, grade: grade, parseNum: parseNum, PTS: PTS, NEED: NEED, LESSONS: LESSONS, BOOK: BOOK, norm: norm, code: code };
+})();
+/* ===== HẾT CORE ===== */
+
+/* ===== NGÂN HÀNG CÂU HỎI CLAUDE ĐỀ XUẤT (Chế độ A) ===== */
+var BANK = {
+  1: [
+    { id: 'p1q1', type: 'mc', level: 'B', text: 'Sóng cơ là',
+      options: ['dao động của mọi điểm trong một môi trường.', 'những biến dạng cơ lan truyền trong một môi trường đàn hồi.', 'chuyển động của các phần tử môi trường ra xa nguồn sóng.', 'sự truyền chuyển động thẳng đều trong một môi trường.'],
+      key: 1, explain: 'Theo SGK: sóng cơ là những biến dạng cơ lan truyền trong môi trường đàn hồi.' },
+    { id: 'p1q2', type: 'mc', level: 'B', text: 'Hai nguyên nhân tạo nên sóng cơ truyền trong một môi trường là',
+      options: ['nguồn dao động tác dụng lên môi trường và lực liên kết giữa các phần tử môi trường.', 'trọng lực và lực đẩy Archimedes tác dụng lên các phần tử môi trường.', 'nguồn dao động và lực ma sát giữa các phần tử môi trường.', 'áp suất khí quyển và lực liên kết giữa các phần tử môi trường.'],
+      key: 0, explain: 'Nguồn dao động từ bên ngoài tác dụng lên môi trường và lực liên kết giữa các phần tử làm dao động được truyền đi.' },
+    { id: 'p1q3', type: 'mc', level: 'B', text: 'Bước sóng $\\lambda$ là',
+      options: ['quãng đường mỗi phần tử môi trường đi được trong một chu kì.', 'quãng đường sóng truyền được trong một giây.', 'quãng đường sóng truyền được trong một chu kì.', 'khoảng cách từ nguồn sóng đến vị trí biên.'],
+      key: 2, explain: 'Bước sóng là quãng đường sóng truyền được trong một chu kì: $\\lambda = vT$.' },
+    { id: 'p1q4', type: 'mc', level: 'B', text: 'Gọi $v$ là tốc độ truyền sóng, $T$ là chu kì và $f$ là tần số của sóng. Hệ thức đúng là',
+      options: ['$\\lambda = vT = \\dfrac{v}{f}$', '$\\lambda = \\dfrac{v}{T} = vf$', '$\\lambda = \\dfrac{T}{v} = \\dfrac{1}{vf}$', '$\\lambda = \\dfrac{f}{v} = vT$'],
+      key: 0, explain: '$\\lambda = vT$ và $T = \\dfrac{1}{f}$ nên $\\lambda = \\dfrac{v}{f}$.' },
+    { id: 'p1q5', type: 'mc', level: 'B', text: 'Trong hệ SI, đơn vị của cường độ sóng là',
+      options: ['J/m²', 'W/m', 'W/m²', 'N/m²'],
+      key: 2, explain: '$I = \\dfrac{E}{S\\,\\Delta t}$ nên đơn vị là J/(s·m²) = W/m².' },
+    { id: 'p1q6', type: 'mc', level: 'B', text: 'Biên độ sóng là',
+      options: ['quãng đường sóng truyền được trong một chu kì.', 'độ dịch chuyển lớn nhất của phần tử sóng khỏi vị trí cân bằng.', 'khoảng cách giữa hai đỉnh sóng liên tiếp.', 'tốc độ lớn nhất của phần tử sóng.'],
+      key: 1, explain: 'Biên độ sóng là độ dịch chuyển lớn nhất của phần tử sóng khỏi vị trí cân bằng.' },
+    { id: 'p1q7', type: 'mc', level: 'B', text: 'Tốc độ truyền sóng cơ phụ thuộc vào',
+      options: ['tần số dao động của nguồn sóng.', 'biên độ dao động của nguồn sóng.', 'tính chất của môi trường truyền sóng.', 'năng lượng của nguồn sóng.'],
+      key: 2, explain: 'Tốc độ truyền sóng chỉ phụ thuộc vào tính chất của môi trường, không phụ thuộc tần số của nguồn.' },
+    { id: 'p1q8', type: 'mc', level: 'H', text: 'Một nguồn sóng tạo sóng truyền trong một môi trường. Nếu tăng tần số dao động của nguồn lên 2 lần thì bước sóng',
+      options: ['tăng 2 lần.', 'giảm 2 lần.', 'không đổi.', 'tăng 4 lần.'],
+      key: 1, explain: 'Cùng môi trường nên $v$ không đổi; $\\lambda = \\dfrac{v}{f}$ nên $f$ tăng 2 lần thì $\\lambda$ giảm 2 lần.' },
+    { id: 'p1q9', type: 'mc', level: 'H', text: 'Sóng truyền từ nguồn O theo phương Ox. Phần tử môi trường tại M cách O một đoạn $\\dfrac{\\lambda}{4}$ dao động trễ pha so với phần tử tại O một góc',
+      options: ['$\\dfrac{\\pi}{4}$', '$\\dfrac{\\pi}{2}$', '$\\pi$', '$2\\pi$'],
+      key: 1, explain: 'Sóng truyền đến M sau thời gian $\\dfrac{T}{4}$, nên M trễ pha $\\dfrac{2\\pi}{T}\\cdot\\dfrac{T}{4} = \\dfrac{\\pi}{2}$ so với O.' },
+    { id: 'p1q10', type: 'mc', level: 'H', text: 'Một sóng cơ có tần số 50 Hz truyền với tốc độ 2 m/s. Bước sóng của sóng này là',
+      options: ['4 cm.', '25 cm.', '100 cm.', '2,5 cm.'],
+      key: 0, explain: '$\\lambda = \\dfrac{v}{f} = \\dfrac{2}{50} = 0{,}04$ m = 4 cm.' },
+
+    { id: 'p1q11', type: 'tf', level: 'B', text: 'Xét các đại lượng đặc trưng của sóng cơ.',
+      statements: ['Chu kì của sóng bằng chu kì dao động của phần tử sóng.', 'Tần số sóng là đại lượng $f = \\dfrac{1}{T}$.', 'Tốc độ truyền sóng là tốc độ dao động của các phần tử môi trường.', 'Cường độ sóng là năng lượng sóng truyền qua một đơn vị diện tích vuông góc với phương truyền sóng trong một đơn vị thời gian.'],
+      key: [true, true, false, true], explain: 'c) Sai: tốc độ truyền sóng là tốc độ lan truyền của biến dạng (dao động) trong môi trường, khác tốc độ dao động của phần tử.' },
+    { id: 'p1q12', type: 'tf', level: 'H', text: 'Một sóng hình sin truyền dọc theo một sợi dây dài với tần số 5 Hz và tốc độ truyền sóng 2 m/s.',
+      statements: ['Chu kì của sóng là 0,2 s.', 'Bước sóng là 0,4 m.', 'Trong 1 s, sóng truyền được quãng đường 10 m.', 'Các phần tử dây chuyển động ra xa nguồn cùng với sóng với tốc độ 2 m/s.'],
+      key: [true, true, false, false], explain: 'a) $T = \\dfrac{1}{f} = 0{,}2$ s. b) $\\lambda = \\dfrac{v}{f} = 0{,}4$ m. c) Sai: $s = vt = 2$ m. d) Sai: phần tử chỉ dao động quanh vị trí cân bằng, không truyền đi theo sóng.' },
+
+    { id: 'p1q13', type: 'sa', level: 'B', text: 'Một sóng cơ có chu kì 0,5 s. Tần số của sóng là bao nhiêu héc (Hz)?',
+      key: '2', explain: '$f = \\dfrac{1}{T} = \\dfrac{1}{0{,}5} = 2$ Hz.' },
+    { id: 'p1q14', type: 'sa', level: 'B', text: 'Một sóng có bước sóng 0,8 m và tần số 5 Hz. Tốc độ truyền sóng là bao nhiêu mét trên giây (m/s)?',
+      key: '4', explain: '$v = \\lambda f = 0{,}8 \\cdot 5 = 4$ m/s.' },
+    { id: 'p1q15', type: 'sa', level: 'B', text: 'Sóng âm truyền trong không khí với tốc độ 340 m/s và có tần số 680 Hz. Bước sóng của sóng âm này là bao nhiêu mét (m)?',
+      key: '0.5', explain: '$\\lambda = \\dfrac{v}{f} = \\dfrac{340}{680} = 0{,}5$ m.' },
+    { id: 'p1q16', type: 'sa', level: 'H', text: 'Một người quan sát một chiếc phao trên mặt hồ thấy nó nhô lên cao 10 lần trong 18 s; khoảng cách giữa hai đỉnh sóng liên tiếp là 2 m. Tốc độ truyền sóng trên mặt hồ là bao nhiêu mét trên giây (m/s)?',
+      key: '1', explain: '10 lần nhô lên ứng với 9 chu kì: $T = \\dfrac{18}{9} = 2$ s; $\\lambda = 2$ m; $v = \\dfrac{\\lambda}{T} = 1$ m/s.' },
+    { id: 'p1q17', type: 'sa', level: 'H', text: 'Trong thời gian 3 s, sóng truyền một năng lượng 0,6 J qua một diện tích 2 m² vuông góc với phương truyền sóng. Cường độ sóng là bao nhiêu oát trên mét vuông (W/m²)?',
+      key: '0.1', explain: '$I = \\dfrac{E}{S\\,\\Delta t} = \\dfrac{0{,}6}{2 \\cdot 3} = 0{,}1$ W/m².' },
+    { id: 'p1q18', type: 'sa', level: 'H', text: 'Trên mặt nước, khoảng cách giữa 6 gợn lồi liên tiếp là 1,5 m. Biết tần số sóng là 2 Hz. Tốc độ truyền sóng là bao nhiêu mét trên giây (m/s)?',
+      key: '0.6', explain: '6 gợn lồi liên tiếp cách nhau $5\\lambda = 1{,}5$ m nên $\\lambda = 0{,}3$ m; $v = \\lambda f = 0{,}6$ m/s.' }
+  ]
+};
+
+/* ----- Phiếu 2–10: viết gọn bằng hàm tạo câu ----- */
+(function () {
+  function mk(pid, list) {
+    BANK[pid] = list.map(function (q, i) { q.id = 'p' + pid + 'q' + (i + 1); return q; });
+  }
+  function mc(level, text, options, key, explain) { return { type: 'mc', level: level, text: text, options: options, key: 'ABCD'.indexOf(key), explain: explain }; }
+  function tf(level, text, statements, key, explain) { return { type: 'tf', level: level, text: text, statements: statements, key: key.split('').map(function (c) { return c === 'D'; }), explain: explain }; }
+  function sa(level, text, key, explain) { return { type: 'sa', level: level, text: text, key: key, explain: explain }; }
+
+  /* PHIẾU 2 – Bài 9 */
+  mk(2, [
+    mc('B', 'Sóng ngang là sóng trong đó các phần tử của môi trường dao động theo phương', ['trùng với phương truyền sóng.', 'vuông góc với phương truyền sóng.', 'luôn nằm ngang.', 'luôn thẳng đứng.'], 'B', 'Sóng ngang: phần tử môi trường dao động theo phương vuông góc với phương truyền sóng.'),
+    mc('B', 'Sóng dọc là sóng trong đó các phần tử của môi trường dao động theo phương', ['vuông góc với phương truyền sóng.', 'luôn thẳng đứng.', 'trùng với phương truyền sóng.', 'hợp với phương truyền sóng một góc 45°.'], 'C', 'Sóng dọc: phần tử môi trường dao động theo phương trùng với phương truyền sóng.'),
+    mc('B', 'Khi sóng cơ truyền qua một môi trường, các phần tử của môi trường', ['chuyển động theo sóng ra xa nguồn.', 'chỉ dao động tại chỗ quanh vị trí cân bằng.', 'đứng yên.', 'chuyển động thẳng đều theo phương truyền sóng.'], 'B', 'Các phần tử chỉ dao động quanh vị trí cân bằng, không chuyển động theo sóng.'),
+    mc('B', 'Sóng âm truyền trong không khí là', ['sóng ngang.', 'sóng điện từ.', 'sóng dọc.', 'sóng dừng.'], 'C', 'Sóng âm trong không khí là các lớp không khí nén, dãn lan truyền: sóng dọc.'),
+    mc('B', 'Tai người nghe được âm có tần số nằm trong khoảng', ['từ 0 Hz đến 20 Hz.', 'từ 20 Hz đến 20 000 Hz.', 'trên 20 000 Hz.', 'từ 20 Hz đến 2 000 Hz.'], 'B', 'Âm nghe được có tần số từ 20 Hz đến 20 000 Hz.'),
+    mc('B', 'Âm nghe càng to khi', ['tần số sóng âm càng lớn.', 'bước sóng của sóng âm càng lớn.', 'biên độ sóng âm càng lớn.', 'tốc độ truyền âm càng nhỏ.'], 'C', 'Biên độ sóng âm càng lớn thì biên độ dao động của màng nhĩ càng lớn, âm nghe càng to.'),
+    mc('B', 'Điểm khác biệt căn bản giữa chuyển động của sóng và chuyển động của hạt là sóng', ['truyền năng lượng mà không mang các phần tử vật chất đi cùng.', 'mang các phần tử vật chất đi theo.', 'chỉ truyền được trong chân không.', 'không mang năng lượng.'], 'A', 'Mọi sóng mang năng lượng đi xa mà không mang các phần tử vật chất đi cùng.'),
+    mc('H', 'Hai âm có cùng biên độ, âm thứ nhất có tần số lớn hơn âm thứ hai. So với âm thứ hai, âm thứ nhất nghe', ['to hơn.', 'nhỏ hơn.', 'cao hơn.', 'trầm hơn.'], 'C', 'Tần số càng lớn thì âm nghe càng cao; biên độ như nhau nên độ to như nhau.'),
+    mc('H', 'Đối với sóng dọc truyền trên một lò xo dài, năng lượng sóng được truyền đi nhờ', ['sự nén, dãn liên tiếp của các vòng lò xo.', 'các vòng lò xo chuyển động ra xa nguồn.', 'trọng lực tác dụng lên lò xo.', 'lực ma sát giữa lò xo và mặt bàn.'], 'A', 'Năng lượng truyền đi bằng sự nén, dãn liên tiếp của các vòng lò xo.'),
+    mc('H', 'Trường hợp nào sau đây tạo ra sóng ngang?', ['Sóng âm truyền trong không khí.', 'Đầu một sợi dây dài dao động theo phương vuông góc với dây.', 'Bàn tay đẩy, kéo một đầu lò xo dọc theo trục lò xo.', 'Sóng âm truyền trong nước.'], 'B', 'Phần tử dây dao động vuông góc với phương truyền (dọc dây) nên là sóng ngang.'),
+    tf('B', 'Xét sóng ngang, sóng dọc và sự truyền năng lượng của sóng cơ.', ['Sóng âm truyền trong không khí là sóng dọc.', 'Sóng ngang là sóng trong đó các phần tử môi trường dao động theo phương trùng với phương truyền sóng.', 'Sóng mang năng lượng của nguồn đến mọi nơi trên phương truyền sóng.', 'Sóng âm truyền được trong chân không.'], 'DSDS', 'b) Sai: đó là sóng dọc. d) Sai: sóng cơ (sóng âm) không truyền được trong chân không.'),
+    tf('H', 'Màng loa dao động với tần số 500 Hz phát âm truyền trong không khí với tốc độ 340 m/s.', ['Các lớp không khí bị nén, dãn xen kẽ lan truyền ra xa loa tạo thành sóng âm.', 'Bước sóng của âm là 0,68 m.', 'Nếu tăng biên độ dao động của màng loa (tần số không đổi) thì âm nghe cao hơn.', 'Các phần tử không khí di chuyển từ loa đến tai người nghe với tốc độ 340 m/s.'], 'DDSS', 'b) $\\lambda = \\dfrac{v}{f} = \\dfrac{340}{500} = 0{,}68$ m. c) Sai: âm to hơn, độ cao không đổi. d) Sai: phần tử chỉ dao động tại chỗ.'),
+    sa('B', 'Một âm có tần số 500 Hz. Chu kì của âm này là bao nhiêu mili giây (ms)?', '2', '$T = \\dfrac{1}{f} = \\dfrac{1}{500} = 0{,}002$ s = 2 ms.'),
+    sa('B', 'Âm có tần số 330 Hz truyền trong không khí với tốc độ 330 m/s. Bước sóng của âm là bao nhiêu mét (m)?', '1', '$\\lambda = \\dfrac{v}{f} = 1$ m.'),
+    sa('B', 'Một sóng ngang truyền trên sợi dây, khoảng cách giữa hai đỉnh sóng liên tiếp là 0,4 m. Bước sóng là bao nhiêu xentimét (cm)?', '40', 'Khoảng cách giữa hai đỉnh sóng liên tiếp bằng một bước sóng: 0,4 m = 40 cm.'),
+    sa('H', 'Một học sinh nghe được âm có tần số từ 30 Hz đến 16 000 Hz. Tốc độ truyền âm trong không khí là 330 m/s. Bước sóng ngắn nhất của âm mà học sinh này nghe được là bao nhiêu xentimét (cm)? (Làm tròn đến hàng phần trăm.)', '2.06', '$\\lambda_{min} = \\dfrac{v}{f_{max}} = \\dfrac{330}{16\\,000} \\approx 0{,}0206$ m ≈ 2,06 cm.'),
+    sa('H', 'Tốc độ truyền âm trong không khí là 340 m/s. Bước sóng dài nhất của âm mà tai người nghe được (tần số nhỏ nhất 20 Hz) là bao nhiêu mét (m)?', '17', '$\\lambda_{max} = \\dfrac{v}{f_{min}} = \\dfrac{340}{20} = 17$ m.'),
+    sa('H', 'Sóng dọc truyền trên một lò xo dài; khoảng cách giữa hai vùng nén liên tiếp là 20 cm, tần số dao động của bàn tay là 5 Hz. Tốc độ truyền sóng là bao nhiêu mét trên giây (m/s)?', '1', 'Hai vùng nén liên tiếp cách nhau $\\lambda = 0{,}2$ m; $v = \\lambda f = 1$ m/s.')
+  ]);
+
+  /* PHIẾU 3 – Bài 10 */
+  mk(3, [
+    mc('B', 'Dao động kí điện tử là thiết bị dùng để', ['phát ra sóng âm có tần số xác định.', 'hiển thị trên màn hình dạng của tín hiệu điện đưa vào cần quan sát.', 'khuếch đại âm thanh.', 'đo tốc độ truyền âm trực tiếp.'], 'B', 'Dao động kí điện tử hiển thị dạng tín hiệu đưa vào cần quan sát.'),
+    mc('B', 'Trong thí nghiệm đo tần số của sóng âm, bộ phận biến dao động âm thành tín hiệu điện là', ['âm thoa.', 'búa cao su.', 'micro.', 'giá đỡ âm thoa.'], 'C', 'Micro thu âm và biến dao động âm thành dao động điện.'),
+    mc('B', 'Trên dao động kí điện tử, núm SEC/DIV dùng để điều chỉnh', ['giá trị thời gian tương ứng với một ô trên màn hình.', 'độ cao của tín hiệu trên màn hình.', 'độ sáng của màn hình.', 'tần số của âm thoa.'], 'A', 'SEC/DIV điều chỉnh giá trị thời gian ứng với một ô theo phương ngang.'),
+    mc('B', 'Trên dao động kí điện tử, núm VOLTS/DIV dùng để điều chỉnh', ['giá trị thời gian ứng với một ô.', 'độ cao của tín hiệu trên màn hình.', 'chế độ TRIGGER.', 'tần số tín hiệu.'], 'B', 'VOLTS/DIV điều chỉnh độ cao của tín hiệu.'),
+    mc('B', 'Trong thí nghiệm, âm thoa được làm phát âm bằng cách', ['nối âm thoa với nguồn điện.', 'gõ vào âm thoa bằng búa cao su.', 'đặt âm thoa gần micro.', 'nhúng âm thoa vào nước.'], 'B', 'Dùng búa cao su gõ âm thoa.'),
+    mc('B', 'Từ đồ thị tín hiệu trên màn hình dao động kí, đại lượng được đọc ra để tính tần số của âm là', ['biên độ.', 'chu kì.', 'tốc độ truyền âm.', 'bước sóng.'], 'B', 'Đọc chu kì $T$ trên màn hình rồi tính $f = \\dfrac{1}{T}$.'),
+    mc('B', 'Gọi $T$ là chu kì đo được. Tần số của sóng âm là', ['$f = T$', '$f = \\dfrac{1}{T}$', '$f = 2\\pi T$', '$f = \\dfrac{T}{2\\pi}$'], 'B', '$f = \\dfrac{1}{T}$.'),
+    mc('H', 'Tần số của tín hiệu điện hiển thị trên dao động kí bằng tần số dao động của âm thoa vì', ['micro biến dao động âm thành dao động điện có cùng tần số.', 'dao động kí tự tạo ra tín hiệu cùng tần số.', 'bộ khuếch đại làm thay đổi tần số.', 'âm thoa được nối trực tiếp với dao động kí.'], 'A', 'Màng micro dao động cùng tần số với sóng âm nên tín hiệu điện có cùng tần số.'),
+    mc('H', 'Trên màn hình dao động kí, một chu kì của tín hiệu chiếm 4 ô theo phương ngang, mỗi ô ứng với 0,5 ms. Tần số của âm là', ['250 Hz.', '500 Hz.', '125 Hz.', '2 000 Hz.'], 'B', '$T = 4 \\cdot 0{,}5 = 2$ ms; $f = \\dfrac{1}{T} = 500$ Hz.'),
+    mc('H', 'Để giảm ảnh hưởng của tiếng ồn bên ngoài đến phép đo, cách làm hợp lí là', ['đặt micro thật xa âm thoa.', 'đặt micro gần âm thoa và làm thí nghiệm ở nơi yên tĩnh.', 'tăng VOLTS/DIV lên giá trị lớn nhất.', 'gõ âm thoa thật nhẹ.'], 'B', 'Micro gần nguồn âm (khoảng 20 cm) và môi trường yên tĩnh giúp tín hiệu rõ, ít nhiễu.'),
+    tf('B', 'Xét dao động kí điện tử dùng trong thí nghiệm đo tần số sóng âm.', ['Dao động kí đo được tần số, chu kì, khoảng thời gian của tín hiệu điện.', 'Mỗi dao động kí chỉ đo được tín hiệu có hiệu điện thế nhất định; vượt quá có thể làm hỏng thiết bị.', 'Khi đo, chọn chế độ TRIGGER là Auto.', 'Dao động kí đo trực tiếp được tốc độ truyền âm.'], 'DDDS', 'd) Sai: dao động kí hiển thị tín hiệu, không đo trực tiếp tốc độ truyền âm.'),
+    tf('H', 'Đo chu kì âm do một âm thoa phát ra ba lần được: 2,28 ms; 2,26 ms; 2,30 ms.', ['Giá trị trung bình của chu kì là 2,28 ms.', 'Tần số âm xấp xỉ 439 Hz.', 'Sai số tuyệt đối trung bình của phép đo chu kì là 0,05 ms.', 'Nếu gõ âm thoa mạnh hơn thì chu kì đo được giảm.'], 'DDSS', 'a) $\\bar T = 2{,}28$ ms. b) $f = \\dfrac{1}{2{,}28\\cdot 10^{-3}} \\approx 439$ Hz. c) Sai: $\\overline{\\Delta T} = \\dfrac{0 + 0{,}02 + 0{,}02}{3} \\approx 0{,}01$ ms. d) Sai: gõ mạnh làm biên độ tăng, chu kì không đổi.'),
+    sa('B', 'Chu kì của một tín hiệu âm đo được là 2 ms. Tần số của âm là bao nhiêu héc (Hz)?', '500', '$f = \\dfrac{1}{T} = \\dfrac{1}{0{,}002} = 500$ Hz.'),
+    sa('B', 'Một chu kì tín hiệu chiếm 5 ô trên màn hình, mỗi ô ứng với 0,5 ms. Chu kì của tín hiệu là bao nhiêu mili giây (ms)?', '2.5', '$T = 5 \\cdot 0{,}5 = 2{,}5$ ms.'),
+    sa('B', 'Âm thoa ghi tần số 440 Hz. Chu kì dao động của âm thoa là bao nhiêu mili giây (ms)? (Làm tròn đến hàng phần trăm.)', '2.27', '$T = \\dfrac{1}{440} \\approx 0{,}00227$ s ≈ 2,27 ms.'),
+    sa('H', 'Trên màn hình dao động kí có 4 chu kì tín hiệu chiếm trọn 10 ô, mỗi ô ứng với 1 ms. Tần số của âm là bao nhiêu héc (Hz)?', '400', '$4T = 10$ ms nên $T = 2{,}5$ ms; $f = \\dfrac{1}{T} = 400$ Hz.'),
+    sa('H', 'Tần số âm thoa đo được là 436 Hz, giá trị ghi trên âm thoa là 440 Hz. Độ chênh lệch tỉ đối giữa hai giá trị là bao nhiêu phần trăm (%)? (Làm tròn đến hàng phần mười.)', '0.9', '$\\dfrac{|440 - 436|}{440}\\cdot 100\\% \\approx 0{,}9\\%$.'),
+    sa('H', 'Trên màn hình, khoảng cách giữa hai đỉnh liên tiếp của tín hiệu là 4 ô, mỗi ô ứng với 0,25 ms. Tần số của âm là bao nhiêu héc (Hz)?', '1000', '$T = 4\\cdot 0{,}25 = 1$ ms; $f = 1\\,000$ Hz.')
+  ]);
+
+  /* PHIẾU 4 – Bài 11 */
+  mk(4, [
+    mc('B', 'Sóng điện từ là', ['sóng cơ lan truyền trong môi trường đàn hồi.', 'điện từ trường lan truyền trong không gian.', 'dòng điện chạy trong dây dẫn.', 'sóng dọc truyền trong không khí.'], 'B', 'Sóng điện từ là điện từ trường lan truyền trong không gian.'),
+    mc('B', 'Trong chân không, sóng điện từ truyền với tốc độ', ['$3\\cdot 10^{8}$ m/s.', '340 m/s.', '$3\\cdot 10^{5}$ m/s.', '1 500 m/s.'], 'A', 'Sóng điện từ truyền trong chân không với tốc độ $c = 3\\cdot 10^{8}$ m/s.'),
+    mc('B', 'Phát biểu nào sau đây về sóng điện từ là đúng?', ['Sóng điện từ là sóng dọc.', 'Sóng điện từ không truyền được trong chân không.', 'Sóng điện từ là sóng ngang.', 'Sóng điện từ chỉ truyền được trong chất rắn.'], 'C', 'Sóng điện từ là sóng ngang và truyền được trong chân không.'),
+    mc('B', 'Trong chân không, ánh sáng nhìn thấy có bước sóng nằm trong khoảng', ['từ 0,38 μm đến 0,76 μm.', 'từ 0,76 μm đến 1 mm.', 'từ 1 nm đến 380 nm.', 'từ 1 mm đến 100 km.'], 'A', 'Ánh sáng nhìn thấy: 0,38 μm đến 0,76 μm.'),
+    mc('B', 'Bức xạ có tác dụng nhiệt nổi bật là', ['tia tử ngoại.', 'tia X.', 'tia hồng ngoại.', 'tia gamma.'], 'C', 'Đặc trưng nổi bật của tia hồng ngoại là tác dụng nhiệt.'),
+    mc('B', 'Sóng điện từ được dùng trong phát thanh, truyền hình và điện thoại di động là', ['tia X.', 'sóng vô tuyến.', 'tia gamma.', 'tia tử ngoại.'], 'B', 'Sóng vô tuyến dùng để truyền thông tin: phát thanh, truyền hình, điện thoại di động.'),
+    mc('B', 'Bức xạ có bước sóng ngắn nhất trong thang sóng điện từ là', ['tia X.', 'tia tử ngoại.', 'tia gamma.', 'sóng vô tuyến.'], 'C', 'Tia gamma có bước sóng ngắn nhất (khoảng $10^{-5}$ nm đến 0,1 nm).'),
+    mc('H', 'Các bức xạ được sắp xếp theo thứ tự bước sóng tăng dần là', ['tia X, tia tử ngoại, ánh sáng nhìn thấy, tia hồng ngoại.', 'tia hồng ngoại, ánh sáng nhìn thấy, tia tử ngoại, tia X.', 'tia tử ngoại, tia X, tia hồng ngoại, ánh sáng nhìn thấy.', 'ánh sáng nhìn thấy, tia X, tia hồng ngoại, tia tử ngoại.'], 'A', 'Theo thang sóng điện từ: tia X < tử ngoại < nhìn thấy < hồng ngoại.'),
+    mc('H', 'Bức xạ có bước sóng 5 μm trong chân không thuộc loại', ['ánh sáng nhìn thấy.', 'tia tử ngoại.', 'tia hồng ngoại.', 'tia X.'], 'C', '5 μm nằm trong khoảng 0,76 μm đến 1 mm nên là tia hồng ngoại.'),
+    mc('H', 'Thợ hàn điện phải đeo mặt nạ che mặt khi hàn vì hồ quang điện phát ra mạnh', ['tia hồng ngoại.', 'tia tử ngoại.', 'sóng vô tuyến.', 'tia gamma.'], 'B', 'Hồ quang điện là nguồn phát tia tử ngoại mạnh, có hại cho da và mắt.'),
+    tf('B', 'Xét các tính chất của sóng điện từ.', ['Sóng điện từ truyền được trong chân không.', 'Tia X có bước sóng dài hơn tia tử ngoại.', 'Tia tử ngoại được dùng để diệt khuẩn, tiệt trùng.', 'Vật có nhiệt độ cao hơn môi trường xung quanh thì phát ra tia hồng ngoại.'], 'DSDD', 'b) Sai: tia X (30 pm đến 3 nm) có bước sóng ngắn hơn tia tử ngoại.'),
+    tf('H', 'Một đài phát sóng có tần số 100 MHz; coi tốc độ truyền sóng trong không khí bằng $3\\cdot 10^{8}$ m/s.', ['Bước sóng của sóng là 3 m.', 'Sóng này thuộc vùng sóng vô tuyến.', 'Sóng này là sóng dọc.', 'Tần số của sóng này lớn hơn tần số của ánh sáng nhìn thấy.'], 'DDSS', 'a) $\\lambda = \\dfrac{c}{f} = \\dfrac{3\\cdot 10^{8}}{10^{8}} = 3$ m. c) Sai: sóng điện từ là sóng ngang. d) Sai: ánh sáng nhìn thấy có tần số cỡ $10^{14}$ Hz.'),
+    sa('B', 'Một sóng điện từ có tần số 1 MHz truyền trong chân không. Bước sóng của nó là bao nhiêu mét (m)?', '300', '$\\lambda = \\dfrac{c}{f} = \\dfrac{3\\cdot 10^{8}}{10^{6}} = 300$ m.'),
+    sa('B', 'Một sóng điện từ có bước sóng 0,5 m trong chân không. Tần số của sóng là bao nhiêu mêgahéc (MHz)?', '600', '$f = \\dfrac{c}{\\lambda} = 6\\cdot 10^{8}$ Hz = 600 MHz.'),
+    sa('B', 'Khoảng cách từ Mặt Trời đến Trái Đất khoảng $1{,}5\\cdot 10^{11}$ m. Ánh sáng truyền từ Mặt Trời đến Trái Đất mất khoảng bao nhiêu giây (s)?', '500', '$t = \\dfrac{s}{c} = \\dfrac{1{,}5\\cdot 10^{11}}{3\\cdot 10^{8}} = 500$ s.'),
+    sa('H', 'Một vệ tinh địa tĩnh ở độ cao 36 000 km, ngay phía trên một đài phát. Thời gian sóng truyền thẳng từ đài lên vệ tinh là bao nhiêu giây (s)?', '0.12', '$t = \\dfrac{3{,}6\\cdot 10^{7}}{3\\cdot 10^{8}} = 0{,}12$ s.'),
+    sa('H', 'Ánh sáng đỏ có bước sóng 0,75 μm trong chân không. Tần số của nó là $x\\cdot 10^{14}$ Hz. Tìm $x$.', '4', '$f = \\dfrac{c}{\\lambda} = \\dfrac{3\\cdot 10^{8}}{0{,}75\\cdot 10^{-6}} = 4\\cdot 10^{14}$ Hz.'),
+    sa('H', 'Một radar phát sóng điện từ tới máy bay; tín hiệu phản xạ trở về radar sau $2\\cdot 10^{-4}$ s. Khoảng cách từ radar đến máy bay là bao nhiêu kilômét (km)?', '30', 'Sóng đi và về: $d = \\dfrac{ct}{2} = \\dfrac{3\\cdot 10^{8}\\cdot 2\\cdot 10^{-4}}{2} = 3\\cdot 10^{4}$ m = 30 km.')
+  ]);
+
+  /* PHIẾU 5 – Bài 12 */
+  mk(5, [
+    mc('B', 'Hai nguồn kết hợp là hai nguồn dao động', ['cùng biên độ, khác tần số.', 'cùng phương, cùng tần số và có độ lệch pha không đổi theo thời gian.', 'cùng tần số, độ lệch pha thay đổi theo thời gian.', 'khác phương, cùng biên độ.'], 'B', 'Nguồn kết hợp: cùng phương, cùng tần số, độ lệch pha không đổi theo thời gian.'),
+    mc('B', 'Trong vùng giao thoa của hai sóng kết hợp, tại những điểm hai sóng luôn dao động cùng pha thì phần tử môi trường dao động với biên độ', ['cực đại.', 'cực tiểu.', 'bằng không.', 'bằng biên độ một sóng.'], 'A', 'Hai sóng cùng pha tăng cường nhau: biên độ cực đại.'),
+    mc('B', 'Hai nguồn kết hợp dao động cùng pha, bước sóng $\\lambda$. Điểm M có hiệu đường đi $d_2 - d_1$ dao động với biên độ cực đại khi ($k = 0, \\pm 1, \\pm 2, \\ldots$)', ['$d_2 - d_1 = k\\lambda$', '$d_2 - d_1 = \\left(k + \\dfrac{1}{2}\\right)\\lambda$', '$d_2 - d_1 = k\\dfrac{\\lambda}{4}$', '$d_2 + d_1 = k\\lambda$'], 'A', 'Cực đại: $d_2 - d_1 = k\\lambda$.'),
+    mc('B', 'Với hai nguồn kết hợp cùng pha, điểm dao động với biên độ cực tiểu khi ($k = 0, \\pm 1, \\pm 2, \\ldots$)', ['$d_2 - d_1 = k\\lambda$', '$d_2 - d_1 = \\left(k + \\dfrac{1}{2}\\right)\\lambda$', '$d_2 - d_1 = 2k\\lambda$', '$d_2 + d_1 = \\left(k + \\dfrac{1}{2}\\right)\\lambda$'], 'B', 'Cực tiểu: $d_2 - d_1 = \\left(k + \\dfrac{1}{2}\\right)\\lambda$.'),
+    mc('B', 'Trong thí nghiệm Young, gọi $a$ là khoảng cách giữa hai khe, $D$ là khoảng cách từ hai khe đến màn, $\\lambda$ là bước sóng. Khoảng vân là', ['$i = \\dfrac{\\lambda a}{D}$', '$i = \\dfrac{\\lambda D}{a}$', '$i = \\dfrac{aD}{\\lambda}$', '$i = \\dfrac{a}{\\lambda D}$'], 'B', '$i = \\dfrac{\\lambda D}{a}$.'),
+    mc('B', 'Trong thí nghiệm Young, khoảng vân là khoảng cách giữa', ['vân sáng và vân tối liền kề.', 'hai vân sáng (hoặc hai vân tối) liên tiếp.', 'hai khe hẹp.', 'hai khe và màn quan sát.'], 'B', 'Khoảng vân $i$ là khoảng cách giữa hai vân sáng hoặc hai vân tối liên tiếp.'),
+    mc('B', 'Hiện tượng giao thoa là hiện tượng đặc trưng của', ['chuyển động thẳng đều.', 'quá trình sóng.', 'chuyển động của hạt.', 'dao động tắt dần.'], 'B', 'Giao thoa là hiện tượng đặc trưng của sóng.'),
+    mc('H', 'Trên mặt nước có hai nguồn kết hợp cùng pha tạo sóng có bước sóng $\\lambda$. Trên đoạn thẳng nối hai nguồn, khoảng cách giữa hai cực đại giao thoa liên tiếp là', ['$\\lambda$', '$\\dfrac{\\lambda}{2}$', '$\\dfrac{\\lambda}{4}$', '$2\\lambda$'], 'B', 'Trên đoạn nối hai nguồn, hai cực đại liên tiếp cách nhau $\\dfrac{\\lambda}{2}$.'),
+    mc('H', 'Trong thí nghiệm Young, nếu dùng ánh sáng trắng thì vân sáng chính giữa có màu', ['đỏ.', 'tím.', 'trắng.', 'lục.'], 'C', 'Tại vân trung tâm mọi ánh sáng đơn sắc đều cho vân sáng nên chồng chập thành màu trắng.'),
+    mc('H', 'Trong thí nghiệm Young, giữ nguyên $a$ và $\\lambda$, tăng khoảng cách từ hai khe đến màn lên 2 lần thì khoảng vân', ['giảm 2 lần.', 'tăng 2 lần.', 'không đổi.', 'tăng 4 lần.'], 'B', '$i = \\dfrac{\\lambda D}{a}$ tỉ lệ thuận với $D$.'),
+    tf('B', 'Xét hiện tượng giao thoa sóng.', ['Hai sóng do hai nguồn kết hợp phát ra gọi là hai sóng kết hợp.', 'Hiện tượng giao thoa ánh sáng chứng tỏ ánh sáng có tính chất sóng.', 'Trong thí nghiệm Young, vị trí vân sáng là $x_s = k\\dfrac{\\lambda D}{a}$.', 'Tại những điểm hai sóng kết hợp luôn ngược pha, phần tử môi trường dao động với biên độ cực đại.'], 'DDDS', 'd) Sai: hai sóng ngược pha triệt tiêu nhau, biên độ cực tiểu.'),
+    tf('H', 'Thí nghiệm Young với $a = 0{,}2$ mm, $D = 1{,}2$ m; khoảng vân đo được $i = 3{,}6$ mm.', ['Bước sóng ánh sáng là 0,6 μm.', 'Vân sáng bậc 2 cách vân trung tâm 7,2 mm.', 'Vân tối thứ nhất cách vân trung tâm 3,6 mm.', 'Tần số của ánh sáng là $5\\cdot 10^{14}$ Hz.'], 'DDSD', 'a) $\\lambda = \\dfrac{ia}{D} = \\dfrac{3{,}6\\cdot 10^{-3}\\cdot 0{,}2\\cdot 10^{-3}}{1{,}2} = 0{,}6$ μm. b) $2i = 7{,}2$ mm. c) Sai: $\\dfrac{i}{2} = 1{,}8$ mm. d) $f = \\dfrac{c}{\\lambda} = 5\\cdot 10^{14}$ Hz.'),
+    sa('B', 'Sóng trên mặt nước có tốc độ 20 cm/s và tần số 40 Hz. Bước sóng là bao nhiêu xentimét (cm)?', '0.5', '$\\lambda = \\dfrac{v}{f} = \\dfrac{20}{40} = 0{,}5$ cm.'),
+    sa('B', 'Thí nghiệm Young với $\\lambda = 0{,}5$ μm, $a = 1$ mm, $D = 2$ m. Khoảng vân là bao nhiêu milimét (mm)?', '1', '$i = \\dfrac{\\lambda D}{a} = \\dfrac{0{,}5\\cdot 10^{-6}\\cdot 2}{10^{-3}} = 10^{-3}$ m = 1 mm.'),
+    sa('B', 'Trong thí nghiệm Young, khoảng vân là 1,2 mm. Vân sáng bậc 3 cách vân sáng trung tâm bao nhiêu milimét (mm)?', '3.6', '$x_3 = 3i = 3{,}6$ mm.'),
+    sa('H', 'Trong thí nghiệm giao thoa sóng nước, tốc độ truyền sóng là 20 cm/s, cần rung có tần số 40 Hz. Khoảng cách giữa hai điểm cực đại giao thoa cạnh nhau trên đoạn $S_1S_2$ là bao nhiêu xentimét (cm)?', '0.25', '$\\lambda = 0{,}5$ cm; hai cực đại liên tiếp cách nhau $\\dfrac{\\lambda}{2} = 0{,}25$ cm.'),
+    sa('H', 'Thí nghiệm Young với $a = 0{,}15$ mm, $D = 1{,}20$ m; khoảng cách giữa 12 vân sáng liên tiếp là 52 mm. Bước sóng ánh sáng là bao nhiêu micrômét (μm)? (Làm tròn đến hàng phần trăm.)', '0.59', '12 vân sáng liên tiếp có 11 khoảng vân: $i = \\dfrac{52}{11} \\approx 4{,}73$ mm; $\\lambda = \\dfrac{ia}{D} \\approx 0{,}59$ μm.'),
+    sa('H', 'Hai nguồn kết hợp cùng pha trên mặt nước tạo sóng có bước sóng 2 cm. Điểm M cách hai nguồn lần lượt 10 cm và 16 cm nằm trên vân cực đại bậc $k$ bằng bao nhiêu?', '3', '$d_2 - d_1 = 6$ cm $= 3\\lambda$ nên M thuộc cực đại bậc 3.')
+  ]);
+
+  /* PHIẾU 6 – Bài 13 */
+  mk(6, [
+    mc('B', 'Sóng dừng là', ['sóng không truyền năng lượng trong môi trường.', 'sóng tổng hợp tạo bởi hai sóng cùng biên độ, cùng bước sóng truyền theo hai hướng ngược nhau giao thoa với nhau.', 'sóng chỉ truyền trong chân không.', 'sóng có tốc độ truyền bằng không.'], 'B', 'Định nghĩa sóng dừng theo SGK.'),
+    mc('B', 'Trong sóng dừng, nút sóng là những điểm', ['dao động với biên độ cực đại.', 'luôn đứng yên.', 'dao động cùng pha với nguồn.', 'có tốc độ lớn nhất.'], 'B', 'Nút sóng là những điểm luôn đứng yên.'),
+    mc('B', 'Trong sóng dừng, khoảng cách giữa hai nút sóng liên tiếp bằng', ['$\\lambda$', '$\\dfrac{\\lambda}{2}$', '$\\dfrac{\\lambda}{4}$', '$2\\lambda$'], 'B', 'Hai nút liên tiếp cách nhau $\\dfrac{\\lambda}{2}$.'),
+    mc('B', 'Trong sóng dừng, khoảng cách giữa một nút sóng và bụng sóng liền kề bằng', ['$\\lambda$', '$\\dfrac{\\lambda}{2}$', '$\\dfrac{\\lambda}{4}$', '$\\dfrac{3\\lambda}{4}$'], 'C', 'Nút và bụng liền kề cách nhau $\\dfrac{\\lambda}{4}$.'),
+    mc('B', 'Điều kiện để có sóng dừng trên sợi dây dài $L$ có hai đầu cố định là ($n = 1, 2, 3, \\ldots$)', ['$L = n\\lambda$', '$L = n\\dfrac{\\lambda}{2}$', '$L = (2n + 1)\\dfrac{\\lambda}{4}$', '$L = n\\dfrac{\\lambda}{4}$'], 'B', '$L = n\\dfrac{\\lambda}{2}$.'),
+    mc('B', 'Điều kiện để có sóng dừng trên sợi dây dài $L$ có một đầu cố định, một đầu tự do là ($n = 0, 1, 2, \\ldots$)', ['$L = n\\dfrac{\\lambda}{2}$', '$L = (2n + 1)\\dfrac{\\lambda}{4}$', '$L = n\\lambda$', '$L = (2n + 1)\\dfrac{\\lambda}{2}$'], 'B', '$L = (2n + 1)\\dfrac{\\lambda}{4}$.'),
+    mc('B', 'Trong thực tế, sóng dừng thường là sự tổng hợp của', ['hai sóng điện từ.', 'sóng tới và sóng phản xạ của nó.', 'hai sóng có tần số khác nhau.', 'sóng ngang và sóng dọc.'], 'B', 'Sóng dừng là tổng hợp của sóng tới và sóng phản xạ.'),
+    mc('H', 'Trên một sợi dây có hai đầu cố định đang có sóng dừng với 3 bụng sóng. Số nút sóng trên dây (kể cả hai đầu) là', ['3.', '4.', '5.', '6.'], 'B', 'Với $n$ bụng thì có $n + 1$ nút: 4 nút.'),
+    mc('H', 'Khi bấm phím đàn làm chiều dài phần dây dao động ngắn lại (tốc độ truyền sóng trên dây không đổi), tần số âm cơ bản do dây phát ra', ['giảm.', 'tăng.', 'không đổi.', 'giảm rồi tăng.'], 'B', '$f = \\dfrac{v}{2L}$: $L$ giảm thì $f$ tăng.'),
+    mc('H', 'Trên một sợi dây có sóng dừng với bước sóng 40 cm. Khoảng cách giữa hai bụng sóng liên tiếp là', ['10 cm.', '20 cm.', '40 cm.', '80 cm.'], 'B', 'Hai bụng liên tiếp cách nhau $\\dfrac{\\lambda}{2} = 20$ cm.'),
+    tf('B', 'Xét đặc điểm của sóng dừng.', ['Bụng sóng là những điểm dao động với biên độ cực đại.', 'Hai bụng sóng liên tiếp cách nhau một bước sóng.', 'Trong ống sáo, kèn, cột không khí dao động tạo ra sóng dừng.', 'Điều kiện có sóng dừng trên dây hai đầu cố định là chiều dài dây bằng một số nguyên lần bước sóng.'], 'DSDS', 'b) Sai: cách nhau $\\dfrac{\\lambda}{2}$. d) Sai: bằng số nguyên lần nửa bước sóng.'),
+    tf('H', 'Một sợi dây đàn hồi dài 1,2 m có hai đầu cố định, đang có sóng dừng với 4 bụng sóng; tần số sóng là 50 Hz.', ['Trên dây có 5 nút sóng kể cả hai đầu.', 'Bước sóng là 0,6 m.', 'Tốc độ truyền sóng trên dây là 30 m/s.', 'Nếu trên dây chỉ có một bụng sóng (tốc độ truyền sóng không đổi) thì tần số là 25 Hz.'], 'DDDS', 'b) $L = 4\\cdot\\dfrac{\\lambda}{2}$ nên $\\lambda = 0{,}6$ m. c) $v = \\lambda f = 30$ m/s. d) Sai: $f_1 = \\dfrac{v}{2L} = 12{,}5$ Hz.'),
+    sa('B', 'Một sợi dây đàn hồi dài 0,6 m có hai đầu cố định, dao động với một bụng sóng. Bước sóng là bao nhiêu mét (m)?', '1.2', '$L = \\dfrac{\\lambda}{2}$ nên $\\lambda = 2L = 1{,}2$ m.'),
+    sa('B', 'Sóng dừng trên dây có bước sóng 20 cm. Khoảng cách giữa hai nút sóng liên tiếp là bao nhiêu xentimét (cm)?', '10', '$\\dfrac{\\lambda}{2} = 10$ cm.'),
+    sa('B', 'Sợi dây dài 1 m có hai đầu cố định, đang có sóng dừng với 2 bụng sóng. Bước sóng là bao nhiêu mét (m)?', '1', '$L = 2\\cdot\\dfrac{\\lambda}{2} = \\lambda$ nên $\\lambda = 1$ m.'),
+    sa('H', 'Sợi dây dài 1,2 m có hai đầu cố định, có sóng dừng với 4 bụng sóng; tần số sóng là 15 Hz. Tốc độ truyền sóng trên dây là bao nhiêu mét trên giây (m/s)?', '9', '$\\lambda = \\dfrac{2L}{4} = 0{,}6$ m; $v = \\lambda f = 9$ m/s.'),
+    sa('H', 'Một ống khí có một đầu kín, một đầu hở, dài 0,85 m. Tốc độ truyền âm trong không khí là 340 m/s. Tần số âm cơ bản (ứng với $n = 0$) do ống phát ra là bao nhiêu héc (Hz)?', '100', '$L = \\dfrac{\\lambda}{4}$ nên $\\lambda = 3{,}4$ m; $f = \\dfrac{v}{\\lambda} = 100$ Hz.'),
+    sa('H', 'Dây đàn dài 0,65 m có hai đầu cố định; tốc độ truyền sóng trên dây là 286 m/s. Tần số âm cơ bản do dây đàn phát ra là bao nhiêu héc (Hz)?', '220', '$f = \\dfrac{v}{2L} = \\dfrac{286}{1{,}3} = 220$ Hz.')
+  ]);
+
+  /* PHIẾU 7 – Bài 14 */
+  mk(7, [
+    mc('B', 'Gọi $v$ là tốc độ truyền sóng, $T$ là chu kì sóng. Bước sóng được tính bằng', ['$\\lambda = vT$', '$\\lambda = \\dfrac{T}{v}$', '$\\lambda = \\dfrac{v}{T}$', '$\\lambda = v + T$'], 'A', '$\\lambda = vT$.'),
+    mc('B', 'Trên đồ thị $(u - x)$ của một sóng hình sin, khoảng cách giữa hai đỉnh sóng liên tiếp bằng', ['biên độ sóng.', 'một bước sóng.', 'nửa bước sóng.', 'một chu kì.'], 'B', 'Hai đỉnh sóng liên tiếp cách nhau một bước sóng.'),
+    mc('B', 'Trên đồ thị $(u - x)$ của một sóng hình sin, giá trị lớn nhất của $|u|$ bằng', ['bước sóng.', 'biên độ sóng.', 'tần số sóng.', 'tốc độ truyền sóng.'], 'B', 'Độ dịch chuyển lớn nhất của phần tử sóng là biên độ sóng.'),
+    mc('B', 'Hai điểm trên cùng một phương truyền sóng, cách nhau một bước sóng thì dao động', ['cùng pha.', 'ngược pha.', 'vuông pha.', 'lệch pha $\\dfrac{\\pi}{4}$.'], 'A', 'Cách nhau $\\lambda$ thì dao động cùng pha.'),
+    mc('B', 'Hai điểm trên cùng một phương truyền sóng, cách nhau nửa bước sóng thì dao động', ['cùng pha.', 'ngược pha.', 'vuông pha.', 'lệch pha $\\dfrac{\\pi}{3}$.'], 'B', 'Cách nhau $\\dfrac{\\lambda}{2}$ thì dao động ngược pha.'),
+    mc('B', 'Trong thí nghiệm Young, bước sóng ánh sáng được xác định bằng công thức', ['$\\lambda = \\dfrac{ia}{D}$', '$\\lambda = \\dfrac{iD}{a}$', '$\\lambda = \\dfrac{aD}{i}$', '$\\lambda = iaD$'], 'A', '$\\lambda = \\dfrac{ia}{D}$.'),
+    mc('B', 'Một sóng âm truyền được quãng đường 91,4 m trong 0,27 s. Tốc độ truyền âm xấp xỉ bằng', ['24,7 m/s.', '338,5 m/s.', '52,0 m/s.', '0,003 m/s.'], 'B', '$v = \\dfrac{s}{t} = \\dfrac{91{,}4}{0{,}27} \\approx 338{,}5$ m/s.'),
+    mc('H', 'Một sóng hình sin có tốc độ truyền 1 m/s và bước sóng 10 cm. Tần số của sóng là', ['0,1 Hz.', '10 Hz.', '100 Hz.', '1 Hz.'], 'B', '$f = \\dfrac{v}{\\lambda} = \\dfrac{1}{0{,}1} = 10$ Hz.'),
+    mc('H', 'Thiết bị tạo sóng trên mặt nước dao động với tần số 2 Hz; khoảng cách giữa hai đỉnh sóng liên tiếp là 10 cm. Tốc độ truyền sóng là', ['5 cm/s.', '12 cm/s.', '20 cm/s.', '0,2 cm/s.'], 'C', '$v = \\lambda f = 10 \\cdot 2 = 20$ cm/s.'),
+    mc('H', 'Âm truyền trong một môi trường với tốc độ 338,5 m/s. Âm có tần số 442 Hz truyền trong môi trường đó có bước sóng xấp xỉ', ['1,31 m.', '0,77 m.', '1,76 m.', '0,38 m.'], 'B', '$\\lambda = \\dfrac{v}{f} = \\dfrac{338{,}5}{442} \\approx 0{,}77$ m.'),
+    tf('B', 'Đồ thị $(u - x)$ của một sóng hình sin cho thấy biên độ sóng là 6 cm và khoảng cách giữa hai đỉnh sóng liên tiếp là 10 cm.', ['Biên độ sóng là 6 cm.', 'Bước sóng là 10 cm.', 'Hai điểm trên phương truyền sóng cách nhau 5 cm dao động cùng pha.', 'Hai điểm trên phương truyền sóng cách nhau 20 cm dao động cùng pha.'], 'DDSD', 'c) Sai: 5 cm $= \\dfrac{\\lambda}{2}$, dao động ngược pha. d) 20 cm $= 2\\lambda$, cùng pha.'),
+    tf('H', 'Thí nghiệm Young với $a = 2$ mm, $D = 1{,}2$ m; hai khe được chiếu đồng thời hai bức xạ $\\lambda_1 = 0{,}66$ μm (đỏ) và $\\lambda_2 = 0{,}55$ μm (lục).', ['Khoảng vân của ánh sáng đỏ là 0,396 mm.', 'Khoảng vân của ánh sáng lục là 0,33 mm.', 'Vân sáng trung tâm có màu hỗn hợp của đỏ và lục.', 'Vân sáng gần nhất cùng màu với vân trung tâm cách vân trung tâm 0,99 mm.'], 'DDDS', 'a) $i_1 = \\dfrac{\\lambda_1 D}{a} = 0{,}396$ mm. b) $i_2 = 0{,}33$ mm. d) Sai: $k_1 i_1 = k_2 i_2$ khi $k_1 = 5$, $k_2 = 6$: $x = 1{,}98$ mm.'),
+    sa('B', 'Âm có tần số 170 Hz truyền trong không khí với tốc độ 340 m/s. Bước sóng là bao nhiêu mét (m)?', '2', '$\\lambda = \\dfrac{v}{f} = 2$ m.'),
+    sa('B', 'Một sóng có bước sóng 1,5 m và chu kì 0,5 s. Tốc độ truyền sóng là bao nhiêu mét trên giây (m/s)?', '3', '$v = \\dfrac{\\lambda}{T} = 3$ m/s.'),
+    sa('B', 'Trong thí nghiệm Young, khoảng vân là 0,5 mm. Vân sáng bậc 4 cách vân trung tâm bao nhiêu milimét (mm)?', '2', '$x_4 = 4i = 2$ mm.'),
+    sa('H', 'Thí nghiệm Young: $a = 0{,}6$ mm, khoảng vân trên màn là 1 mm. Tịnh tiến màn lại gần mặt phẳng hai khe 25 cm thì khoảng vân là 0,8 mm. Bước sóng ánh sáng là bao nhiêu micrômét (μm)?', '0.48', '$\\dfrac{i}{i\'} = \\dfrac{D}{D - 0{,}25} = 1{,}25$ nên $D = 1{,}25$ m; $\\lambda = \\dfrac{ia}{D} = 0{,}48$ μm.'),
+    sa('H', 'Một chiếc thuyền dao động tạo sóng trên mặt hồ, thực hiện 24 dao động trong 40 s; ngọn sóng tới bờ cách thuyền 10 m sau 5 s. Bước sóng là bao nhiêu mét (m)? (Làm tròn đến hàng phần mười.)', '3.3', '$T = \\dfrac{40}{24} = \\dfrac{5}{3}$ s; $v = \\dfrac{10}{5} = 2$ m/s; $\\lambda = vT \\approx 3{,}3$ m.'),
+    sa('H', 'Một sóng có tốc độ truyền 4 m/s và tần số 10 Hz. Khoảng cách giữa hai điểm gần nhau nhất trên phương truyền sóng dao động ngược pha là bao nhiêu xentimét (cm)?', '20', '$\\lambda = \\dfrac{v}{f} = 0{,}4$ m; khoảng cách cần tìm $\\dfrac{\\lambda}{2} = 20$ cm.')
+  ]);
+
+  /* PHIẾU 8 – Bài 15 */
+  mk(8, [
+    mc('B', 'Trong thí nghiệm đo tốc độ truyền âm bằng ống trụ, bộ phận dùng để thay đổi chiều dài cột không khí là', ['loa.', 'pit-tông.', 'máy phát tần số.', 'giá đỡ.'], 'B', 'Kéo pit-tông di chuyển trong ống để thay đổi chiều dài cột khí.'),
+    mc('B', 'Nguồn âm trong thí nghiệm đo tốc độ truyền âm là', ['loa nối với máy phát tần số (hoặc âm thoa).', 'micro.', 'pit-tông.', 'dao động kí.'], 'A', 'Loa nối với máy phát tần số phát âm; có thể dùng âm thoa thay cho loa.'),
+    mc('B', 'Âm trong ống nghe to nhất khi trong cột không khí có', ['sóng dừng.', 'sóng điện từ.', 'sóng ngang.', 'sóng tắt dần.'], 'A', 'Phép đo dựa trên hiện tượng sóng dừng trong cột không khí.'),
+    mc('B', 'Khoảng cách giữa hai vị trí liên tiếp của pit-tông mà âm nghe to nhất bằng', ['$\\lambda$', '$\\dfrac{\\lambda}{2}$', '$\\dfrac{\\lambda}{4}$', '$2\\lambda$'], 'B', '$d = l_2 - l_1 = \\dfrac{\\lambda}{2}$.'),
+    mc('B', 'Với $d = l_2 - l_1$ và $f$ là tần số âm, tốc độ truyền âm được tính bằng', ['$v = df$', '$v = 2df$', '$v = \\dfrac{d}{f}$', '$v = 4df$'], 'B', '$v = \\lambda f = 2df$.'),
+    mc('B', 'Theo Bảng 15.2 (SGK), tốc độ truyền âm trong không khí là', ['1 500 m/s.', '340 m/s.', '3 400 m/s.', '6 100 m/s.'], 'B', 'Không khí: 340 m/s.'),
+    mc('B', 'Theo Bảng 15.2 (SGK), trong các môi trường sau, âm truyền nhanh nhất trong', ['không khí.', 'nước.', 'gỗ.', 'thép.'], 'D', 'Thép: 6 100 m/s, lớn nhất trong các môi trường đã cho.'),
+    mc('H', 'Tốc độ truyền âm được xác định qua $l_2 - l_1$ mà không qua $l_1$ vì', ['$l_1$ luôn bằng không.', 'vị trí bụng sóng ở miệng ống không trùng chính xác với miệng ống, dùng hiệu $l_2 - l_1$ loại được sai lệch này.', 'tần số âm thay đổi giữa hai lần đo.', '$l_1$ quá dài, không đo được.'], 'B', 'Hiệu $l_2 - l_1$ đúng bằng $\\dfrac{\\lambda}{2}$, không phụ thuộc sai lệch ở miệng ống.'),
+    mc('H', 'Khi kéo pit-tông di chuyển dần ra xa loa, độ to của âm nghe được', ['tăng đều.', 'giảm đều.', 'lúc to, lúc nhỏ xen kẽ nhau.', 'không đổi.'], 'C', 'Mỗi khi chiều dài cột khí thoả điều kiện sóng dừng thì âm to nhất, xen giữa là âm nhỏ.'),
+    mc('H', 'Nếu tăng tần số của máy phát (tốc độ truyền âm không đổi) thì khoảng cách giữa hai vị trí liên tiếp của pit-tông có âm to nhất', ['tăng.', 'giảm.', 'không đổi.', 'tăng gấp đôi.'], 'B', '$d = \\dfrac{\\lambda}{2} = \\dfrac{v}{2f}$: $f$ tăng thì $d$ giảm.'),
+    tf('B', 'Xét dụng cụ và cách tiến hành thí nghiệm đo tốc độ truyền âm.', ['Ống trụ có thước chia độ để đo chiều dài cột không khí.', 'Máy phát tần số phát ra tín hiệu có dạng sin.', 'Tần số âm được điều chỉnh bằng cách di chuyển pit-tông.', 'Âm truyền trong chất rắn nhanh hơn trong chất khí.'], 'DDSD', 'c) Sai: tần số do máy phát tần số quyết định; pit-tông chỉ thay đổi chiều dài cột khí.'),
+    tf('H', 'Với tần số 500 Hz, hai vị trí liên tiếp của pit-tông cho âm to nhất ứng với $l_1 = 16{,}5$ cm và $l_2 = 50{,}5$ cm.', ['$d = l_2 - l_1 = 34$ cm.', 'Bước sóng của âm là 34 cm.', 'Tốc độ truyền âm là 340 m/s.', 'Nếu tăng tần số lên 1 000 Hz thì khoảng cách giữa hai vị trí liên tiếp có âm to nhất là 17 cm.'], 'DSDD', 'b) Sai: $\\lambda = 2d = 68$ cm. c) $v = 2df = 340$ m/s. d) $d\' = \\dfrac{v}{2f\'} = 0{,}17$ m.'),
+    sa('B', 'Khoảng cách giữa hai vị trí liên tiếp của pit-tông có âm to nhất là 0,34 m; tần số âm là 500 Hz. Tốc độ truyền âm là bao nhiêu mét trên giây (m/s)?', '340', '$v = 2df = 2\\cdot 0{,}34\\cdot 500 = 340$ m/s.'),
+    sa('B', 'Âm có bước sóng 0,68 m. Khoảng cách giữa hai vị trí liên tiếp của pit-tông có âm to nhất là bao nhiêu mét (m)?', '0.34', '$d = \\dfrac{\\lambda}{2} = 0{,}34$ m.'),
+    sa('B', 'Âm có tần số 440 Hz truyền trong không khí với tốc độ 330 m/s. Bước sóng là bao nhiêu mét (m)? (Làm tròn đến hàng phần trăm.)', '0.75', '$\\lambda = \\dfrac{330}{440} = 0{,}75$ m.'),
+    sa('H', 'Ba lần đo $d = l_2 - l_1$ được 33,8 cm; 34,0 cm; 34,2 cm. Giá trị trung bình của $d$ là bao nhiêu xentimét (cm)?', '34', '$\\bar d = \\dfrac{33{,}8 + 34{,}0 + 34{,}2}{3} = 34{,}0$ cm.'),
+    sa('H', 'Sai số tỉ đối của phép đo $d$ là 1%, của tần số $f$ là 0,5%. Sai số tỉ đối của tốc độ truyền âm $v = 2df$ là bao nhiêu phần trăm (%)?', '1.5', '$\\delta v = \\delta d + \\delta f = 1\\% + 0{,}5\\% = 1{,}5\\%$.'),
+    sa('H', 'Với tần số 500 Hz, hai vị trí liên tiếp của pit-tông có âm to nhất là 16 cm và 50 cm. Bước sóng của âm là bao nhiêu xentimét (cm)?', '68', '$\\lambda = 2(l_2 - l_1) = 2\\cdot 34 = 68$ cm.')
+  ]);
+
+  /* PHIẾU 9 – Luyện tập Chương II */
+  mk(9, [
+    mc('B', 'Trong hệ SI, đơn vị của bước sóng là', ['giây (s).', 'héc (Hz).', 'mét (m).', 'mét trên giây (m/s).'], 'C', 'Bước sóng là một độ dài, đơn vị mét.'),
+    mc('B', 'Sóng nào sau đây không phải là sóng cơ?', ['Sóng âm.', 'Sóng trên mặt nước.', 'Sóng vô tuyến.', 'Sóng trên sợi dây đàn hồi.'], 'C', 'Sóng vô tuyến là sóng điện từ.'),
+    mc('B', 'Tia hồng ngoại có bước sóng trong chân không nằm trong khoảng', ['từ 0,38 μm đến 0,76 μm.', 'từ 0,76 μm đến 1 mm.', 'từ 1 nm đến 380 nm.', 'từ 30 pm đến 3 nm.'], 'B', 'Tia hồng ngoại: 0,76 μm đến 1 mm.'),
+    mc('B', 'Trong thí nghiệm giao thoa ánh sáng, vân tối là nơi hai sóng ánh sáng', ['tăng cường lẫn nhau.', 'triệt tiêu lẫn nhau.', 'có cùng biên độ.', 'không gặp nhau.'], 'B', 'Vạch tối là chỗ hai sóng ánh sáng triệt tiêu lẫn nhau.'),
+    mc('B', 'Cường độ sóng được tính bằng công thức', ['$I = \\dfrac{E}{S\\,\\Delta t}$', '$I = E S \\Delta t$', '$I = \\dfrac{E\\,\\Delta t}{S}$', '$I = \\dfrac{S}{E\\,\\Delta t}$'], 'A', '$I = \\dfrac{E}{S\\,\\Delta t}$.'),
+    mc('B', 'Để đo tần số của sóng âm trong phòng thí nghiệm, người ta dùng', ['dao động kí điện tử.', 'nhiệt kế.', 'lực kế.', 'vôn kế.'], 'A', 'Dùng dao động kí điện tử đọc chu kì rồi tính tần số.'),
+    mc('B', 'Tia tử ngoại có bước sóng trong chân không nằm trong khoảng', ['từ 1 nm đến 380 nm.', 'từ 0,76 μm đến 1 mm.', 'từ 1 mm đến 100 km.', 'từ 0,38 μm đến 0,76 μm.'], 'A', 'Tia tử ngoại: 1 nm đến 380 nm.'),
+    mc('H', 'Khi một sóng cơ truyền từ không khí vào nước, đại lượng không thay đổi là', ['tốc độ truyền sóng.', 'bước sóng.', 'tần số sóng.', 'cả tốc độ và bước sóng.'], 'C', 'Tần số sóng bằng tần số nguồn, không đổi khi đổi môi trường; tốc độ và bước sóng thay đổi.'),
+    mc('H', 'Sóng dừng trên một sợi dây được giải thích là kết quả của', ['sự giao thoa giữa sóng tới và sóng phản xạ.', 'sự tắt dần của sóng.', 'sự khúc xạ của sóng.', 'sự truyền thẳng của sóng.'], 'A', 'Sóng dừng là tổng hợp (giao thoa) của sóng tới và sóng phản xạ.'),
+    mc('H', 'Các bức xạ được sắp xếp theo thứ tự tần số tăng dần là', ['sóng vô tuyến, tia hồng ngoại, tia tử ngoại, tia X.', 'tia X, tia tử ngoại, tia hồng ngoại, sóng vô tuyến.', 'tia hồng ngoại, sóng vô tuyến, tia X, tia tử ngoại.', 'tia tử ngoại, tia X, sóng vô tuyến, tia hồng ngoại.'], 'A', 'Bước sóng giảm dần thì tần số tăng dần: vô tuyến, hồng ngoại, tử ngoại, tia X.'),
+    tf('B', 'Xét các loại sóng trong Chương II.', ['Sóng âm truyền trong không khí là sóng dọc.', 'Sóng điện từ là sóng ngang.', 'Sóng cơ truyền được trong chân không.', 'Ánh sáng nhìn thấy là sóng điện từ.'], 'DDSD', 'c) Sai: sóng cơ cần môi trường đàn hồi, không truyền được trong chân không.'),
+    tf('H', 'Một sợi dây dài 1 m có hai đầu cố định, đang có sóng dừng với 5 nút sóng (kể cả hai đầu); tần số sóng là 40 Hz.', ['Trên dây có 4 bụng sóng.', 'Bước sóng là 0,5 m.', 'Tốc độ truyền sóng trên dây là 20 m/s.', 'Khoảng cách giữa một nút và bụng liền kề là 25 cm.'], 'DDDS', 'a) 5 nút thì 4 bụng. b) $L = 4\\cdot\\dfrac{\\lambda}{2}$ nên $\\lambda = 0{,}5$ m. c) $v = \\lambda f = 20$ m/s. d) Sai: $\\dfrac{\\lambda}{4} = 12{,}5$ cm.'),
+    sa('B', 'Một sóng có tần số 50 Hz, tốc độ truyền 25 m/s. Bước sóng là bao nhiêu mét (m)?', '0.5', '$\\lambda = \\dfrac{v}{f} = 0{,}5$ m.'),
+    sa('B', 'Một sóng điện từ có tần số 300 MHz truyền trong chân không. Bước sóng là bao nhiêu mét (m)?', '1', '$\\lambda = \\dfrac{c}{f} = \\dfrac{3\\cdot 10^{8}}{3\\cdot 10^{8}} = 1$ m.'),
+    sa('B', 'Trong thí nghiệm Young, khoảng vân là 2 mm. Khoảng cách giữa 5 vân sáng liên tiếp là bao nhiêu milimét (mm)?', '8', '5 vân sáng liên tiếp có 4 khoảng vân: $4i = 8$ mm.'),
+    sa('H', 'Thí nghiệm Young với $a = 1$ mm, $D = 2$ m, $\\lambda = 0{,}6$ μm. Vân tối thứ ba (tính từ vân trung tâm) cách vân trung tâm bao nhiêu milimét (mm)?', '3', '$i = 1{,}2$ mm; vân tối thứ ba ứng với $k = 2$: $x = \\left(2 + \\dfrac{1}{2}\\right)i = 3$ mm.'),
+    sa('H', 'Hai nguồn kết hợp cùng pha trên mặt nước. Điểm M cách hai nguồn 16 cm và 20 cm nằm trên vân cực đại bậc 2. Bước sóng là bao nhiêu xentimét (cm)?', '2', '$d_2 - d_1 = 2\\lambda = 4$ cm nên $\\lambda = 2$ cm.'),
+    sa('H', 'Một ống sáo được coi như ống có một đầu kín, một đầu hở, cột khí dài 17 cm. Tốc độ truyền âm là 340 m/s. Tần số âm cơ bản là bao nhiêu héc (Hz)?', '500', '$L = \\dfrac{\\lambda}{4}$ nên $\\lambda = 0{,}68$ m; $f = \\dfrac{v}{\\lambda} = 500$ Hz.')
+  ]);
+
+  /* PHIẾU 10 – Ôn tập Chương II */
+  mk(10, [
+    mc('B', 'Chu kì của sóng bằng', ['chu kì dao động của phần tử sóng.', 'thời gian sóng truyền hết môi trường.', 'quãng đường sóng truyền trong 1 s.', 'nghịch đảo của bước sóng.'], 'A', 'Chu kì sóng chính bằng chu kì dao động của phần tử sóng.'),
+    mc('B', 'Sóng dọc là sóng trong đó các phần tử của môi trường dao động theo phương', ['vuông góc với phương truyền sóng.', 'trùng với phương truyền sóng.', 'thẳng đứng.', 'bất kì.'], 'B', 'Định nghĩa sóng dọc.'),
+    mc('B', 'Theo SGK, sóng vi ba có bước sóng trong chân không nằm trong khoảng', ['từ 1 mm đến 1 m.', 'từ 1 m đến 100 km.', 'từ 0,38 μm đến 0,76 μm.', 'từ 1 nm đến 380 nm.'], 'A', 'Sóng vi ba: 1 mm đến 1 m.'),
+    mc('B', 'Tia X được ứng dụng để', ['sưởi ấm.', 'chụp, chiếu điện trong y học và tìm khuyết tật trong vật đúc kim loại.', 'phát thanh.', 'điều khiển từ xa ti vi.'], 'B', 'Tia X dùng trong chẩn đoán y học và kiểm tra khuyết tật vật đúc.'),
+    mc('B', 'Trong thí nghiệm Young, vị trí vân tối được xác định bởi ($k = 0, \\pm 1, \\pm 2, \\ldots$)', ['$x_t = k\\dfrac{\\lambda D}{a}$', '$x_t = \\left(k + \\dfrac{1}{2}\\right)\\dfrac{\\lambda D}{a}$', '$x_t = \\left(k + \\dfrac{1}{2}\\right)\\dfrac{\\lambda a}{D}$', '$x_t = 2k\\dfrac{\\lambda D}{a}$'], 'B', '$x_t = \\left(k + \\dfrac{1}{2}\\right)\\dfrac{\\lambda D}{a}$.'),
+    mc('B', 'Trong sóng dừng, những điểm luôn đứng yên gọi là', ['bụng sóng.', 'nút sóng.', 'đỉnh sóng.', 'nguồn sóng.'], 'B', 'Điểm luôn đứng yên là nút sóng.'),
+    mc('B', 'Tốc độ truyền sóng là', ['tốc độ dao động cực đại của phần tử môi trường.', 'tốc độ lan truyền dao động trong không gian.', 'tốc độ của nguồn sóng.', 'tần số của sóng.'], 'B', 'Tốc độ truyền sóng là tốc độ lan truyền dao động (biến dạng) trong không gian.'),
+    mc('H', 'Điểm khác nhau giữa sóng âm và sóng ánh sáng là', ['sóng âm truyền được trong chân không, ánh sáng thì không.', 'sóng âm không truyền được trong chân không, ánh sáng thì truyền được.', 'sóng âm là sóng ngang, ánh sáng là sóng dọc.', 'sóng âm không mang năng lượng.'], 'B', 'Sóng âm là sóng cơ, cần môi trường; ánh sáng là sóng điện từ, truyền được trong chân không.'),
+    mc('H', 'Trong thí nghiệm Young, giữ nguyên $a$ và $D$, thay ánh sáng đỏ bằng ánh sáng tím thì khoảng vân', ['tăng.', 'giảm.', 'không đổi.', 'bằng không.'], 'B', 'Ánh sáng tím có bước sóng nhỏ hơn ánh sáng đỏ; $i = \\dfrac{\\lambda D}{a}$ giảm.'),
+    mc('H', 'Dây đàn có hai đầu cố định phát âm cơ bản có tần số $f$. Khi trên dây có sóng dừng với 2 bụng sóng, tần số âm là', ['$\\dfrac{f}{2}$', '$f$', '$2f$', '$4f$'], 'C', '$f_n = n\\dfrac{v}{2L}$; với $n = 2$ thì $f_2 = 2f$.'),
+    tf('B', 'Xét kiến thức của Chương II. Sóng.', ['Sóng truyền năng lượng mà không mang theo các phần tử vật chất.', 'Tia gamma có bước sóng ngắn nhất trong thang sóng điện từ.', 'Tại nơi hai sóng kết hợp gặp nhau cùng pha, biên độ dao động cực tiểu.', 'Trong sóng dừng, khoảng cách giữa hai bụng sóng liên tiếp bằng nửa bước sóng.'], 'DDSD', 'c) Sai: cùng pha thì biên độ cực đại.'),
+    tf('H', 'Một sóng ngang hình sin truyền trên sợi dây với tần số 2 Hz. Trên đồ thị $(u - x)$, biên độ là 4 cm và khoảng cách theo phương truyền giữa một đỉnh sóng và hõm sóng liền kề là 25 cm.', ['Biên độ sóng là 4 cm.', 'Bước sóng là 25 cm.', 'Tốc độ truyền sóng là 1 m/s.', 'Hai điểm trên phương truyền sóng cách nhau 25 cm dao động ngược pha.'], 'DSDD', 'b) Sai: đỉnh và hõm liền kề cách nhau $\\dfrac{\\lambda}{2}$ nên $\\lambda = 50$ cm. c) $v = \\lambda f = 1$ m/s. d) 25 cm $= \\dfrac{\\lambda}{2}$: ngược pha.'),
+    sa('B', 'Một sóng có chu kì 0,02 s. Tần số của sóng là bao nhiêu héc (Hz)?', '50', '$f = \\dfrac{1}{T} = 50$ Hz.'),
+    sa('B', 'Âm có bước sóng 2 m truyền trong không khí với tốc độ 340 m/s. Tần số của âm là bao nhiêu héc (Hz)?', '170', '$f = \\dfrac{v}{\\lambda} = 170$ Hz.'),
+    sa('B', 'Ánh sáng có bước sóng 0,6 μm trong chân không có tần số $x\\cdot 10^{14}$ Hz. Tìm $x$.', '5', '$f = \\dfrac{c}{\\lambda} = \\dfrac{3\\cdot 10^{8}}{0{,}6\\cdot 10^{-6}} = 5\\cdot 10^{14}$ Hz.'),
+    sa('H', 'Thí nghiệm Young với $a = 1$ mm, $D = 2$ m; khoảng cách giữa 6 vân sáng liên tiếp là 5 mm. Bước sóng ánh sáng là bao nhiêu micrômét (μm)?', '0.5', '$5i = 5$ mm nên $i = 1$ mm; $\\lambda = \\dfrac{ia}{D} = 0{,}5$ μm.'),
+    sa('H', 'Sợi dây dài 90 cm có hai đầu cố định, có sóng dừng với 3 bụng sóng; tốc độ truyền sóng trên dây là 24 m/s. Tần số sóng là bao nhiêu héc (Hz)?', '40', '$L = 3\\cdot\\dfrac{\\lambda}{2}$ nên $\\lambda = 0{,}6$ m; $f = \\dfrac{v}{\\lambda} = 40$ Hz.'),
+    sa('H', 'Hai nguồn kết hợp cùng pha $S_1$, $S_2$ cách nhau 9 cm trên mặt nước, bước sóng 1,5 cm. Số điểm dao động với biên độ cực đại trên đoạn $S_1S_2$ (không kể hai nguồn) là bao nhiêu?', '11', 'Cực đại thoả $-S_1S_2 < k\\lambda < S_1S_2$: $-6 < k < 6$, có 11 giá trị của $k$.')
+  ]);
+})();
