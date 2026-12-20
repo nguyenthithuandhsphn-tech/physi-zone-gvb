@@ -1,4 +1,4 @@
-# PHYSI-ZONE 11 – Ôn tập Vật lí 11 (Kết nối tri thức, Chương II. Sóng)
+# PHYSI-ZONE 11 – Ôn tập Vật lí 11 (Kết nối tri thức, 4 chương)
 
 Giáo viên: Nguyễn Thị Thuận · Trường THPT Gia Viễn B
 
@@ -26,8 +26,12 @@ Cách dễ nhất: mở app → bấm dòng **“Giáo viên: nối Google Sheet
 Trang Giáo viên → **Lớp học** → nhập danh sách (file mẫu trong thư mục `mau`) → **Sao chép hướng dẫn gửi lớp** → gửi vào nhóm lớp.
 
 ## Dùng hằng ngày
-- **Phiếu ôn tập**: 10 phiếu có sẵn 18 câu. Mở phiếu → Xem trước → sửa nếu cần → **Duyệt và lưu** → chọn **Đang mở** cho lớp.
-- **Thống kê**: tỉ lệ đúng từng câu, câu sai nhiều nhất, phổ điểm, đúng/sai từng học sinh, tổng hợp 10 phiếu và ĐTB.
+- **Phiếu đã giao** (trang đầu của Giáo viên): mỗi thẻ là một phiếu đã giao cho một lớp, có ngày giao, hạn nộp, số bài đã nộp x/y, ĐTB; nút **Thống kê** và **Xem phiếu** (đáp án, giải thích, tỉ lệ đúng và lựa chọn của học sinh từng câu).
+- **Phiếu ôn tập**: 35 phiếu đánh số liên tục theo SGK, chọn ở thanh công cụ: Chương I (Phiếu 1–8), Chương II (Phiếu 9–18, có sẵn câu hỏi), **Học kì I** (Phiếu 19–20), Chương III (Phiếu 21–27), Chương IV (Phiếu 28–33), **Học kì II** (Phiếu 34–35). Phiếu chương I, III, IV đang trống: tải file câu hỏi (Chế độ B) hoặc nhờ Claude soạn.
+- **Đề ôn tập học kì** (Phiếu 19–20: Chương I + II; Phiếu 34–35: Chương III + IV, đã có sẵn câu hỏi): theo cấu trúc đề thi tốt nghiệp THPT từ 2025, 50 phút, 28 câu. Phần I: 18 câu nhiều lựa chọn × 0,25 điểm. Phần II: 4 câu Đúng/Sai, mỗi câu đúng 1 ý 0,1; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm. Phần III: 6 câu trả lời ngắn × 0,25 điểm. Mức độ Biết – Hiểu – Vận dụng.
+- **Giao phiếu cho lớp**: mở phiếu → **Duyệt và lưu** → ở danh sách bấm **Giao cho lớp** → đánh dấu lớp, đặt **hạn nộp** nếu cần (hết hạn phiếu tự đóng). Học sinh lớp đó thấy phiếu ngay trong chương tương ứng.
+- **Lưu ý quan trọng**: khi chưa nối Google Sheet, app chạy bản thử, dữ liệu chỉ nằm trên máy đang dùng, nên học sinh ở máy khác **không thấy phiếu**. Hãy nối Google Sheet (mục ở trên) trước khi giao phiếu thật.
+- **Thống kê**: tỉ lệ đúng từng câu, câu sai nhiều nhất, phổ điểm, đúng/sai từng học sinh, tổng hợp các phiếu đã giao và ĐTB.
 - **Vinh danh**: bục top 3, học sinh xuất sắc; **Công bố cho học sinh**; **Xuất giấy khen PDF**.
 - **Báo cáo**: Excel bảng điểm cả lớp; PDF báo cáo cá nhân gửi phụ huynh.
 - **Cuối trang**: dòng “Sản phẩm được tạo bởi giáo viên Nguyễn Thị Thuận” và bộ đếm lượt truy cập (tổng và hôm nay; đếm chung khi đã nối Google Sheet).

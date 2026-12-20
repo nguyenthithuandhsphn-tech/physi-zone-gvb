@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PHYSI-ZONE 11 – Ôn tập Vật lí 11</title>
-<meta name="claude:search" content="PHYSI-ZONE 11, ứng dụng web ôn tập Vật lí 11 kiểu trò chơi vượt màn theo chương trình GDPT 2018, sách Kết nối tri thức, Chương II Sóng. Giáo viên quản lí lớp, soạn và duyệt 10 phiếu trắc nghiệm, giao phiếu, xem thống kê và xuất báo cáo; học sinh làm phiếu 20 phút có chấm điểm tự động. Trang chủ có bản đồ 10 màn trên đường sóng, công thức bay và bảng vinh danh; màu xanh sáng, cam, đỏ; dùng tốt trên điện thoại.">
+<meta name="claude:search" content="PHYSI-ZONE 11, ứng dụng web ôn tập Vật lí 11 kiểu trò chơi vượt màn theo chương trình GDPT 2018, sách Kết nối tri thức, đủ 4 chương. Giáo viên quản lí lớp, soạn và duyệt 35 phiếu trắc nghiệm (chọn theo chương, có 4 đề ôn tập học kì theo cấu trúc thi tốt nghiệp), giao phiếu cho từng lớp, giao phiếu, xem thống kê và xuất báo cáo; học sinh làm phiếu 20 phút có chấm điểm tự động. Trang chủ có bản đồ 4 chương trên đường sóng, công thức bay và bảng vinh danh; màu xanh sáng, cam, đỏ; dùng tốt trên điện thoại.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,17 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--mut)}label
 .ph h3{min-height:2.3em}
 .tabs{display:flex;gap:4px;padding:8px 16px;background:var(--sea);overflow-x:auto;position:sticky;top:60px;z-index:15}
 .tabs button{background:transparent;flex:none}.tabs .on{background:var(--acc);color:#fff}
+.chbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.chbar button{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line);min-height:64px}
+.chbar button b{font:800 17px "Baloo 2",sans-serif;color:var(--deep)}.chbar button span{font-size:13px;color:var(--mut);font-weight:600}
+.chbar button small{font-size:12px;background:#d6f5e7;color:#0b6b48;border-radius:99px;padding:1px 8px;margin-top:2px}
+.chbar button.on{background:linear-gradient(135deg,var(--acc),var(--red));border-color:transparent}.chbar button.on b,.chbar button.on span{color:#fff}.chbar button.on small{background:#fff;color:var(--red)}
+@media(max-width:900px){.chbar{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.chbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chbar button.hk{background:#fff6dc;border-color:#ffcf5a}.chbar button.hk b{color:#b35c00}.chbar button.hk.on{background:linear-gradient(135deg,#ffb81c,#ff6b1a)}
+.chh{margin:14px 0 6px;color:var(--red)}
+.ph.lock{opacity:.62;border-style:dashed}
+.warnbox{background:#fff0e0;border:2px solid #ffb46b;color:#5a2600}.warnbox h3{color:#c23a00;margin-top:0}
+.nl.ns{font-size:14px;font-weight:600}
 .chip{background:var(--sea);border-radius:99px}.chip.on{background:var(--deep);color:#fff}.chip small{opacity:.7}
 .qbar{position:sticky;top:60px;z-index:15;background:var(--card);border-bottom:2px solid var(--line)}.qbar .wrap{padding:8px 16px}
 .ql{font-weight:600;flex:1 1 200px}.clock{font:800 24px/1 "Be Vietnam Pro";font-variant-numeric:tabular-nums;color:var(--deep);min-width:80px;text-align:center}
@@ -127,6 +138,13 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--mut)}label
 .cert .in{height:100%;border:1.5mm solid #0b84e3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm 18mm}
 .cert h1{font-size:78px;color:#e8303f;letter-spacing:4px;margin:6px 0 2px}.cert .nm{font-size:52px;font-weight:800;color:#0b84e3;margin:10px 0}.cert p{font-size:24px;margin:6px 0;line-height:1.4}.cert .sch{font-size:20px;font-weight:600;color:#55627a}
 .cert .sig{display:flex;justify-content:space-between;width:100%;margin-top:14mm;font-weight:600;font-size:22px}
+.gg{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gc{display:grid;gap:4px;align-content:start;background:light-dark(#f6faff,#13223a)}.gc p{margin:2px 0;color:var(--mut)}.gc p b{color:var(--ink)}.gc h3{margin:8px 0 4px;color:light-dark(#1d3a8a,#9cc4ff)}
+.gh{display:flex;align-items:center;gap:8px}.cl{background:#1d3a8a;color:#fff;font-weight:800;padding:6px 12px;border-radius:8px}.cl i{font-style:normal;opacity:.7;margin-left:4px}
+.gch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.gch span{display:inline-flex;align-items:center;gap:6px;background:light-dark(#e9f0fb,#1d3350);color:light-dark(#3b4f7a,#cfe0f5);border-radius:10px;padding:5px 10px;font-size:14px}.gch svg{width:16px;height:16px}
+.big2{font-size:18px}.gc .tr{margin:6px 0 10px}.gc .tr i{background:var(--ok)}
+.dist{display:flex;align-items:center;gap:8px;margin-top:4px}.dist i{display:block;height:8px;border-radius:4px;background:var(--deep);min-width:2px}.dist em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.asg td{vertical-align:middle}.asg input,.asg select{min-width:150px}
 #modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:50}#modal[hidden]{display:none}
 #modal .box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto}
 .pvw .q{font-size:15px}
@@ -217,19 +235,60 @@ SheetStore.prototype.flush = function () {
 var CORE = (function () {
   var PTS = { mc: 0.5, tf: 0.25, sa: 0.5 };
   var NEED = { mc: 10, tf: 2, sa: 6 };
+  /* Hai dạng phiếu: 'on' = phiếu ôn bài (18 câu, 20 phút); 'tn' = đề theo cấu trúc thi tốt nghiệp THPT từ 2025 (28 câu, 50 phút) */
+  var FMT = {
+    on: { NEED: NEED, PTS: PTS, total: 18, minutes: 20, levels: ['B', 'H'], name: 'Phiếu ôn bài' },
+    tn: { NEED: { mc: 18, tf: 4, sa: 6 }, PTS: { mc: 0.25, tf: 0, sa: 0.25 }, TF: [0, 0.1, 0.25, 0.5, 1], total: 28, minutes: 50, levels: ['B', 'H', 'V'], name: 'Đề theo cấu trúc thi tốt nghiệp THPT' }
+  };
+  function fmtOf(p) { return FMT[p && p.fmt === 'tn' ? 'tn' : 'on']; }
   var BOOK = 'https://nguyenthithuandhsphn-tech.github.io/Song_11/';
-  var LESSONS = [
-    'Bài 8. Mô tả sóng',
-    'Bài 9. Sóng ngang. Sóng dọc. Sự truyền năng lượng của sóng cơ',
-    'Bài 10. Thực hành: Đo tần số của sóng âm',
-    'Bài 11. Sóng điện từ',
-    'Bài 12. Giao thoa sóng',
-    'Bài 13. Sóng dừng',
-    'Bài 14. Bài tập về sóng',
-    'Bài 15. Thực hành: Đo tốc độ truyền âm',
-    'Luyện tập Chương II. Sóng',
-    'Ôn tập Chương II. Sóng'
+  var CHAPS = [
+    { n: 1, tab: 'Chương I', sub: 'Dao động', name: 'Chương I. Dao động', lessons: [
+      'Bài 1. Dao động điều hoà',
+      'Bài 2. Mô tả dao động điều hoà',
+      'Bài 3. Vận tốc, gia tốc trong dao động điều hoà',
+      'Bài 4. Bài tập về dao động điều hoà',
+      'Bài 5. Động năng. Thế năng. Sự chuyển hoá năng lượng trong dao động điều hoà',
+      'Bài 6. Dao động tắt dần. Dao động cưỡng bức. Hiện tượng cộng hưởng',
+      'Bài 7. Bài tập về sự chuyển hoá năng lượng trong dao động điều hoà',
+      'Ôn tập Chương I. Dao động'] },
+    { n: 2, tab: 'Chương II', sub: 'Sóng', name: 'Chương II. Sóng', lessons: [
+      'Bài 8. Mô tả sóng',
+      'Bài 9. Sóng ngang. Sóng dọc. Sự truyền năng lượng của sóng cơ',
+      'Bài 10. Thực hành: Đo tần số của sóng âm',
+      'Bài 11. Sóng điện từ',
+      'Bài 12. Giao thoa sóng',
+      'Bài 13. Sóng dừng',
+      'Bài 14. Bài tập về sóng',
+      'Bài 15. Thực hành: Đo tốc độ truyền âm',
+      'Luyện tập Chương II. Sóng',
+      'Ôn tập Chương II. Sóng'] },
+    { n: 3, tab: 'Học kì I', sub: 'Đề TN · Chương I + II', name: 'Ôn tập học kì I (Chương I, II)', fmt: 'tn', lessons: [
+      'Ôn tập học kì I – Đề 1 (cấu trúc đề thi TN THPT)',
+      'Ôn tập học kì I – Đề 2 (cấu trúc đề thi TN THPT)'] },
+    { n: 4, tab: 'Chương III', sub: 'Điện trường', name: 'Chương III. Điện trường', lessons: [
+      'Bài 16. Lực tương tác giữa các điện tích',
+      'Bài 17. Khái niệm điện trường',
+      'Bài 18. Điện trường đều',
+      'Bài 19. Thế năng điện',
+      'Bài 20. Điện thế',
+      'Bài 21. Tụ điện',
+      'Ôn tập Chương III. Điện trường'] },
+    { n: 5, tab: 'Chương IV', sub: 'Dòng điện. Mạch điện', name: 'Chương IV. Dòng điện. Mạch điện', lessons: [
+      'Bài 22. Cường độ dòng điện',
+      'Bài 23. Điện trở. Định luật Ohm',
+      'Bài 24. Nguồn điện',
+      'Bài 25. Năng lượng và công suất điện',
+      'Bài 26. Thực hành: Đo suất điện động và điện trở trong của pin điện hoá',
+      'Ôn tập Chương IV. Dòng điện. Mạch điện'] },
+    { n: 6, tab: 'Học kì II', sub: 'Đề TN · Chương III + IV', name: 'Ôn tập học kì II (Chương III, IV)', fmt: 'tn', lessons: [
+      'Ôn tập học kì II – Đề 1 (cấu trúc đề thi TN THPT)',
+      'Ôn tập học kì II – Đề 2 (cấu trúc đề thi TN THPT)'] }
   ];
+  var PLAN = [];
+  CHAPS.forEach(function (ch) { ch.lessons.forEach(function (l) { PLAN.push({ id: PLAN.length + 1, chap: ch.n, fmt: ch.fmt || 'on', lesson: l }); }); });
+  var N = PLAN.length; /* 35 phiếu */
+  var LESSONS = PLAN.map(function (x) { return x.lesson; });
 
   function code(n) {
     var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
@@ -258,23 +317,68 @@ var CORE = (function () {
       ];
       st.set('classes', cls);
     }
-    for (var i = 1; i <= 10; i++) {
-      if (!st.get('phieu:' + i)) st.set('phieu:' + i, {
-        id: i, week: Math.ceil(i / 2), lesson: LESSONS[i - 1], book: BOOK, minutes: 20,
-        approved: false, questions: (typeof BANK !== 'undefined' && BANK[i]) ? clone(BANK[i]) : [], open: {}
-      });
+    migrate(st);
+    for (var i = 1; i <= N; i++) {
+      var pi = st.get('phieu:' + i);
+      if (!pi) st.set('phieu:' + i, newPhieu(i));
+      else if (pi.chap !== PLAN[i - 1].chap || (pi.fmt || 'on') !== PLAN[i - 1].fmt) { pi.chap = PLAN[i - 1].chap; pi.fmt = PLAN[i - 1].fmt; st.set('phieu:' + i, pi); }
     }
   }
+  function newPhieu(i) {
+    return { id: i, chap: PLAN[i - 1].chap, fmt: PLAN[i - 1].fmt, lesson: PLAN[i - 1].lesson, book: BOOK, minutes: FMT[PLAN[i - 1].fmt].minutes,
+      approved: false, questions: (typeof BANK !== 'undefined' && BANK[i]) ? clone(BANK[i]) : [], open: {} };
+  }
+  /* Bản cũ: phiếu 1–10 là Chương II. Chuyển sang số 9–18, giữ nguyên bài làm và vinh danh. */
+  function migrate(st) {
+    var s0 = st.get('settings');
+    if (s0.ver >= 3) return;
+    if (s0.ver === 2) { shift(st, 19, 31, 2); s0.ver = 3; st.set('settings', s0); return; }
+    var p1 = st.get('phieu:1');
+    if (p1 && !p1.chap) {
+      var cls = st.get('classes') || [], SH = 8, i;
+      for (i = 10; i >= 1; i--) {
+        var p = st.get('phieu:' + i); if (!p) continue;
+        p.id = i + SH; p.chap = 2; delete p.week; st.set('phieu:' + (i + SH), p);
+        cls.forEach(function (c) {
+          var k = 'sub:' + c.id + ':' + i, v = st.get(k);
+          st.set('sub:' + c.id + ':' + (i + SH), v || {});
+          if (i <= SH) st.set(k, {});
+        });
+      }
+      for (i = 1; i <= SH; i++) st.set('phieu:' + i, newPhieu(i));
+      cls.forEach(function (c) {
+        var hs = st.get('honor:' + c.id); if (!hs) return;
+        hs.forEach(function (h) { if (typeof h.scope === 'number') { h.scope += SH; h.id = 'p' + h.scope; } });
+        st.set('honor:' + c.id, hs);
+      });
+    }
+    s0.ver = 3; st.set('settings', s0);
+  }
+  /* Dời phiếu a..b đi d số (chèn phiếu ôn tập học kì), giữ bài làm và vinh danh. */
+  function shift(st, a, b, d) {
+    var cls = st.get('classes') || [], i;
+    for (i = b; i >= a; i--) {
+      var p = st.get('phieu:' + i); if (!p) continue;
+      p.id = i + d; st.set('phieu:' + (i + d), p);
+      cls.forEach(function (c) { var k = 'sub:' + c.id + ':' + i; st.set('sub:' + c.id + ':' + (i + d), st.get(k) || {}); if (i < a + d) st.set(k, {}); });
+    }
+    for (i = a; i < a + d; i++) st.set('phieu:' + i, newPhieu(i));
+    cls.forEach(function (c) {
+      var hs = st.get('honor:' + c.id); if (!hs) return;
+      hs.forEach(function (h) { if (typeof h.scope === 'number' && h.scope >= a) { h.scope += d; h.id = 'p' + h.scope; } });
+      st.set('honor:' + c.id, hs);
+    });
+  }
 
-  function allPhieu(st) { var a = []; for (var i = 1; i <= 10; i++) a.push(st.get('phieu:' + i)); return a; }
+  function allPhieu(st) { var a = []; for (var i = 1; i <= N; i++) a.push(st.get('phieu:' + i)); return a; }
 
   /* ----- Kiểm tra phiếu ----- */
   function validate(p, matrix) {
-    var errs = [], cnt = { mc: 0, tf: 0, sa: 0 }, lv = { B: 0, H: 0 };
+    var errs = [], cnt = { mc: 0, tf: 0, sa: 0 }, lv = { B: 0, H: 0, V: 0 }, F = fmtOf(p), NEED = F.NEED;
     (p.questions || []).forEach(function (q, i) {
       var n = 'Câu ' + (i + 1);
       cnt[q.type] = (cnt[q.type] || 0) + 1;
-      if (q.level === 'B' || q.level === 'H') lv[q.level]++; else errs.push(n + ': chưa có mức độ.');
+      if (F.levels.indexOf(q.level) >= 0) lv[q.level]++; else errs.push(n + ': chưa có mức độ' + (F.levels.length > 2 ? ' (Biết, Hiểu hoặc Vận dụng).' : ' (Biết hoặc Hiểu).'));
       if (!String(q.text || '').trim()) errs.push(n + ': chưa có nội dung.');
       if (q.type === 'mc') {
         if (!q.options || q.options.length !== 4 || q.options.some(function (o) { return !String(o).trim(); })) errs.push(n + ': cần đủ 4 phương án A, B, C, D.');
@@ -289,8 +393,8 @@ var CORE = (function () {
     if (cnt.mc !== NEED.mc) errs.push('Phần I cần ' + NEED.mc + ' câu trắc nghiệm nhiều lựa chọn (đang có ' + cnt.mc + ').');
     if (cnt.tf !== NEED.tf) errs.push('Phần II cần ' + NEED.tf + ' câu Đúng/Sai (đang có ' + cnt.tf + ').');
     if (cnt.sa !== NEED.sa) errs.push('Phần III cần ' + NEED.sa + ' câu trả lời ngắn (đang có ' + cnt.sa + ').');
-    if (matrix && (lv.B !== matrix.B || lv.H !== matrix.H)) errs.push('Ma trận yêu cầu ' + matrix.B + ' Biết – ' + matrix.H + ' Hiểu (đang có ' + lv.B + ' Biết – ' + lv.H + ' Hiểu).');
-    return { ok: errs.length === 0, errs: errs, cnt: cnt, lv: lv };
+    if (matrix && F === FMT.on && (lv.B !== matrix.B || lv.H !== matrix.H)) errs.push('Ma trận yêu cầu ' + matrix.B + ' Biết – ' + matrix.H + ' Hiểu (đang có ' + lv.B + ' Biết – ' + lv.H + ' Hiểu).');
+    return { ok: errs.length === 0, errs: errs, cnt: cnt, lv: lv, need: NEED, total: F.total, tn: F === FMT.tn };
   }
 
   /* ----- Chấm điểm ----- */
@@ -309,13 +413,13 @@ var CORE = (function () {
     return Math.round(a * f) === Math.round(k * f);
   }
   function grade(p, answers) {
-    var total = 0, detail = {};
+    var total = 0, detail = {}, F = fmtOf(p), PTS = F.PTS;
     p.questions.forEach(function (q) {
       var a = answers ? answers[q.id] : undefined, d;
       if (q.type === 'mc') { var ok = a === q.key; d = { ok: ok, pts: ok ? PTS.mc : 0, a: a }; }
       else if (q.type === 'tf') {
         var items = [0, 1, 2, 3].map(function (i) { return a && (a[i] === true || a[i] === false) ? a[i] === q.key[i] : false; });
-        var c = items.filter(Boolean).length; d = { ok: c === 4, n: c, items: items, pts: c * PTS.tf, a: a };
+        var c = items.filter(Boolean).length; d = { ok: c === 4, n: c, items: items, pts: F.TF ? F.TF[c] : c * PTS.tf, a: a };
       } else { var ok2 = a != null && a !== '' && saOk(a, q.key, q.tol); d = { ok: ok2, pts: ok2 ? PTS.sa : 0, a: a }; }
       detail[q.id] = d; total += d.pts;
     });
@@ -339,10 +443,11 @@ var CORE = (function () {
     return { c: c, s: s };
   }
 
-  function stateFor(p, c, settings, sub) {
+  function stateFor(p, c, settings, sub, now) {
     if (!p.approved || !p.open || !p.open[c.id]) return 'hidden';
     if (sub && sub.submittedAt) return 'done';
-    if (p.open[c.id] === 'open') return 'open';
+    var due = p.assign && p.assign[c.id] && p.assign[c.id].due;
+    if (p.open[c.id] === 'open' && !(due && now > due)) return 'open';
     if (settings.missing === 'makeup') return 'makeup';
     return 'closed';
   }
@@ -390,11 +495,12 @@ var CORE = (function () {
         st.set('classes', req.classes); return { ok: true };
       case 't.savePhieu':
         p = req.phieu;
-        if (!(p.id >= 1 && p.id <= 10)) throw new Error('Số phiếu không hợp lệ.');
+        if (!(p.id >= 1 && p.id <= N)) throw new Error('Số phiếu không hợp lệ.');
+        p.chap = PLAN[p.id - 1].chap; delete p.week;
         if (p.approved && !validate(p, settings.matrix).ok) p.approved = false;
         st.set('phieu:' + p.id, p); return { ok: true, phieu: p };
       case 't.saveSettings':
-        var ns = req.settings; ns.pass = req.newPass ? String(req.newPass) : settings.pass;
+        var ns = req.settings; ns.pass = req.newPass ? String(req.newPass) : settings.pass; ns.ver = settings.ver;
         st.set('settings', ns); return { ok: true };
       case 't.resetSub':
         key = 'sub:' + req.classId + ':' + req.pid; subs = st.get(key) || {};
@@ -410,9 +516,9 @@ var CORE = (function () {
         f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
         var list = allPhieu(st).map(function (p) {
           var sb = (st.get('sub:' + c.id + ':' + p.id) || {})[norm(s.code)];
-          var stt = stateFor(p, c, settings, sb);
-          if (stt === 'hidden') return null;
-          return { id: p.id, week: p.week, lesson: p.lesson, book: p.book, minutes: p.minutes, state: stt,
+          var stt = stateFor(p, c, settings, sb, st.now());
+          if (stt === 'hidden') return { id: p.id, chap: p.chap, lesson: p.lesson, state: 'hidden' };
+          return { id: p.id, chap: p.chap, fmt: p.fmt || 'on', n: (p.questions || []).length, lesson: p.lesson, book: p.book, minutes: p.minutes, state: stt, due: p.assign && p.assign[c.id] ? p.assign[c.id].due || null : null,
             score: sb && sb.submittedAt ? sb.score : null, startedAt: sb ? sb.startedAt : null };
         }).filter(Boolean);
         return { student: s, cls: { id: c.id, name: c.name, code: c.code }, list: list, missing: settings.missing, honors: st.get('honor:' + c.id) || [] };
@@ -421,11 +527,11 @@ var CORE = (function () {
         f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
         p = st.get('phieu:' + req.pid); key = 'sub:' + c.id + ':' + p.id; subs = st.get(key) || {};
         sub = subs[norm(s.code)];
-        var stt2 = stateFor(p, c, settings, sub);
+        var stt2 = stateFor(p, c, settings, sub, st.now());
         if (stt2 === 'done') throw new Error('Em đã nộp phiếu này.');
         if (stt2 !== 'open' && stt2 !== 'makeup') throw new Error('Phiếu chưa mở hoặc đã đóng.');
         if (!sub) { sub = { startedAt: st.now(), makeup: stt2 === 'makeup' }; subs[norm(s.code)] = sub; st.set(key, subs); }
-        return { phieu: { id: p.id, lesson: p.lesson, book: p.book, minutes: p.minutes }, questions: p.questions.map(publicQ), startedAt: sub.startedAt, now: st.now() };
+        return { phieu: { id: p.id, lesson: p.lesson, book: p.book, minutes: p.minutes, fmt: p.fmt || 'on' }, questions: p.questions.map(publicQ), startedAt: sub.startedAt, now: st.now() };
 
       case 's.submit':
         f = findStudent(st, req.cls, req.code); c = f.c; s = f.s;
@@ -449,13 +555,13 @@ var CORE = (function () {
     throw new Error('Yêu cầu không hợp lệ: ' + a);
   }
 
-  return { handle: handle, validate: validate, grade: grade, parseNum: parseNum, PTS: PTS, NEED: NEED, LESSONS: LESSONS, BOOK: BOOK, norm: norm, code: code };
+  return { handle: handle, validate: validate, grade: grade, parseNum: parseNum, PTS: PTS, NEED: NEED, LESSONS: LESSONS, CHAPS: CHAPS, PLAN: PLAN, FMT: FMT, fmtOf: fmtOf, N: N, BOOK: BOOK, norm: norm, code: code };
 })();
 /* ===== HẾT CORE ===== */
 </script>
 <script id="srcBank">/* ===== NGÂN HÀNG CÂU HỎI CLAUDE ĐỀ XUẤT (Chế độ A) ===== */
 var BANK = {
-  1: [
+  9: [
     { id: 'p1q1', type: 'mc', level: 'B', text: 'Sóng cơ là',
       options: ['dao động của mọi điểm trong một môi trường.', 'những biến dạng cơ lan truyền trong một môi trường đàn hồi.', 'chuyển động của các phần tử môi trường ra xa nguồn sóng.', 'sự truyền chuyển động thẳng đều trong một môi trường.'],
       key: 1, explain: 'Theo SGK: sóng cơ là những biến dạng cơ lan truyền trong môi trường đàn hồi.' },
@@ -509,7 +615,7 @@ var BANK = {
   ]
 };
 
-/* ----- Phiếu 2–10: viết gọn bằng hàm tạo câu ----- */
+/* ----- Phiếu 10–18 (Chương II): viết gọn bằng hàm tạo câu ----- */
 (function () {
   function mk(pid, list) {
     BANK[pid] = list.map(function (q, i) { q.id = 'p' + pid + 'q' + (i + 1); return q; });
@@ -518,8 +624,8 @@ var BANK = {
   function tf(level, text, statements, key, explain) { return { type: 'tf', level: level, text: text, statements: statements, key: key.split('').map(function (c) { return c === 'D'; }), explain: explain }; }
   function sa(level, text, key, explain) { return { type: 'sa', level: level, text: text, key: key, explain: explain }; }
 
-  /* PHIẾU 2 – Bài 9 */
-  mk(2, [
+  /* PHIẾU 10 – Bài 9 */
+  mk(10, [
     mc('B', 'Sóng ngang là sóng trong đó các phần tử của môi trường dao động theo phương', ['trùng với phương truyền sóng.', 'vuông góc với phương truyền sóng.', 'luôn nằm ngang.', 'luôn thẳng đứng.'], 'B', 'Sóng ngang: phần tử môi trường dao động theo phương vuông góc với phương truyền sóng.'),
     mc('B', 'Sóng dọc là sóng trong đó các phần tử của môi trường dao động theo phương', ['vuông góc với phương truyền sóng.', 'luôn thẳng đứng.', 'trùng với phương truyền sóng.', 'hợp với phương truyền sóng một góc 45°.'], 'C', 'Sóng dọc: phần tử môi trường dao động theo phương trùng với phương truyền sóng.'),
     mc('B', 'Khi sóng cơ truyền qua một môi trường, các phần tử của môi trường', ['chuyển động theo sóng ra xa nguồn.', 'chỉ dao động tại chỗ quanh vị trí cân bằng.', 'đứng yên.', 'chuyển động thẳng đều theo phương truyền sóng.'], 'B', 'Các phần tử chỉ dao động quanh vị trí cân bằng, không chuyển động theo sóng.'),
@@ -540,8 +646,8 @@ var BANK = {
     sa('H', 'Sóng dọc truyền trên một lò xo dài; khoảng cách giữa hai vùng nén liên tiếp là 20 cm, tần số dao động của bàn tay là 5 Hz. Tốc độ truyền sóng là bao nhiêu mét trên giây (m/s)?', '1', 'Hai vùng nén liên tiếp cách nhau $\\lambda = 0{,}2$ m; $v = \\lambda f = 1$ m/s.')
   ]);
 
-  /* PHIẾU 3 – Bài 10 */
-  mk(3, [
+  /* PHIẾU 11 – Bài 10 */
+  mk(11, [
     mc('B', 'Dao động kí điện tử là thiết bị dùng để', ['phát ra sóng âm có tần số xác định.', 'hiển thị trên màn hình dạng của tín hiệu điện đưa vào cần quan sát.', 'khuếch đại âm thanh.', 'đo tốc độ truyền âm trực tiếp.'], 'B', 'Dao động kí điện tử hiển thị dạng tín hiệu đưa vào cần quan sát.'),
     mc('B', 'Trong thí nghiệm đo tần số của sóng âm, bộ phận biến dao động âm thành tín hiệu điện là', ['âm thoa.', 'búa cao su.', 'micro.', 'giá đỡ âm thoa.'], 'C', 'Micro thu âm và biến dao động âm thành dao động điện.'),
     mc('B', 'Trên dao động kí điện tử, núm SEC/DIV dùng để điều chỉnh', ['giá trị thời gian tương ứng với một ô trên màn hình.', 'độ cao của tín hiệu trên màn hình.', 'độ sáng của màn hình.', 'tần số của âm thoa.'], 'A', 'SEC/DIV điều chỉnh giá trị thời gian ứng với một ô theo phương ngang.'),
@@ -562,8 +668,8 @@ var BANK = {
     sa('H', 'Trên màn hình, khoảng cách giữa hai đỉnh liên tiếp của tín hiệu là 4 ô, mỗi ô ứng với 0,25 ms. Tần số của âm là bao nhiêu héc (Hz)?', '1000', '$T = 4\\cdot 0{,}25 = 1$ ms; $f = 1\\,000$ Hz.')
   ]);
 
-  /* PHIẾU 4 – Bài 11 */
-  mk(4, [
+  /* PHIẾU 12 – Bài 11 */
+  mk(12, [
     mc('B', 'Sóng điện từ là', ['sóng cơ lan truyền trong môi trường đàn hồi.', 'điện từ trường lan truyền trong không gian.', 'dòng điện chạy trong dây dẫn.', 'sóng dọc truyền trong không khí.'], 'B', 'Sóng điện từ là điện từ trường lan truyền trong không gian.'),
     mc('B', 'Trong chân không, sóng điện từ truyền với tốc độ', ['$3\\cdot 10^{8}$ m/s.', '340 m/s.', '$3\\cdot 10^{5}$ m/s.', '1 500 m/s.'], 'A', 'Sóng điện từ truyền trong chân không với tốc độ $c = 3\\cdot 10^{8}$ m/s.'),
     mc('B', 'Phát biểu nào sau đây về sóng điện từ là đúng?', ['Sóng điện từ là sóng dọc.', 'Sóng điện từ không truyền được trong chân không.', 'Sóng điện từ là sóng ngang.', 'Sóng điện từ chỉ truyền được trong chất rắn.'], 'C', 'Sóng điện từ là sóng ngang và truyền được trong chân không.'),
@@ -584,8 +690,8 @@ var BANK = {
     sa('H', 'Một radar phát sóng điện từ tới máy bay; tín hiệu phản xạ trở về radar sau $2\\cdot 10^{-4}$ s. Khoảng cách từ radar đến máy bay là bao nhiêu kilômét (km)?', '30', 'Sóng đi và về: $d = \\dfrac{ct}{2} = \\dfrac{3\\cdot 10^{8}\\cdot 2\\cdot 10^{-4}}{2} = 3\\cdot 10^{4}$ m = 30 km.')
   ]);
 
-  /* PHIẾU 5 – Bài 12 */
-  mk(5, [
+  /* PHIẾU 13 – Bài 12 */
+  mk(13, [
     mc('B', 'Hai nguồn kết hợp là hai nguồn dao động', ['cùng biên độ, khác tần số.', 'cùng phương, cùng tần số và có độ lệch pha không đổi theo thời gian.', 'cùng tần số, độ lệch pha thay đổi theo thời gian.', 'khác phương, cùng biên độ.'], 'B', 'Nguồn kết hợp: cùng phương, cùng tần số, độ lệch pha không đổi theo thời gian.'),
     mc('B', 'Trong vùng giao thoa của hai sóng kết hợp, tại những điểm hai sóng luôn dao động cùng pha thì phần tử môi trường dao động với biên độ', ['cực đại.', 'cực tiểu.', 'bằng không.', 'bằng biên độ một sóng.'], 'A', 'Hai sóng cùng pha tăng cường nhau: biên độ cực đại.'),
     mc('B', 'Hai nguồn kết hợp dao động cùng pha, bước sóng $\\lambda$. Điểm M có hiệu đường đi $d_2 - d_1$ dao động với biên độ cực đại khi ($k = 0, \\pm 1, \\pm 2, \\ldots$)', ['$d_2 - d_1 = k\\lambda$', '$d_2 - d_1 = \\left(k + \\dfrac{1}{2}\\right)\\lambda$', '$d_2 - d_1 = k\\dfrac{\\lambda}{4}$', '$d_2 + d_1 = k\\lambda$'], 'A', 'Cực đại: $d_2 - d_1 = k\\lambda$.'),
@@ -606,8 +712,8 @@ var BANK = {
     sa('H', 'Hai nguồn kết hợp cùng pha trên mặt nước tạo sóng có bước sóng 2 cm. Điểm M cách hai nguồn lần lượt 10 cm và 16 cm nằm trên vân cực đại bậc $k$ bằng bao nhiêu?', '3', '$d_2 - d_1 = 6$ cm $= 3\\lambda$ nên M thuộc cực đại bậc 3.')
   ]);
 
-  /* PHIẾU 6 – Bài 13 */
-  mk(6, [
+  /* PHIẾU 14 – Bài 13 */
+  mk(14, [
     mc('B', 'Sóng dừng là', ['sóng không truyền năng lượng trong môi trường.', 'sóng tổng hợp tạo bởi hai sóng cùng biên độ, cùng bước sóng truyền theo hai hướng ngược nhau giao thoa với nhau.', 'sóng chỉ truyền trong chân không.', 'sóng có tốc độ truyền bằng không.'], 'B', 'Định nghĩa sóng dừng theo SGK.'),
     mc('B', 'Trong sóng dừng, nút sóng là những điểm', ['dao động với biên độ cực đại.', 'luôn đứng yên.', 'dao động cùng pha với nguồn.', 'có tốc độ lớn nhất.'], 'B', 'Nút sóng là những điểm luôn đứng yên.'),
     mc('B', 'Trong sóng dừng, khoảng cách giữa hai nút sóng liên tiếp bằng', ['$\\lambda$', '$\\dfrac{\\lambda}{2}$', '$\\dfrac{\\lambda}{4}$', '$2\\lambda$'], 'B', 'Hai nút liên tiếp cách nhau $\\dfrac{\\lambda}{2}$.'),
@@ -628,8 +734,8 @@ var BANK = {
     sa('H', 'Dây đàn dài 0,65 m có hai đầu cố định; tốc độ truyền sóng trên dây là 286 m/s. Tần số âm cơ bản do dây đàn phát ra là bao nhiêu héc (Hz)?', '220', '$f = \\dfrac{v}{2L} = \\dfrac{286}{1{,}3} = 220$ Hz.')
   ]);
 
-  /* PHIẾU 7 – Bài 14 */
-  mk(7, [
+  /* PHIẾU 15 – Bài 14 */
+  mk(15, [
     mc('B', 'Gọi $v$ là tốc độ truyền sóng, $T$ là chu kì sóng. Bước sóng được tính bằng', ['$\\lambda = vT$', '$\\lambda = \\dfrac{T}{v}$', '$\\lambda = \\dfrac{v}{T}$', '$\\lambda = v + T$'], 'A', '$\\lambda = vT$.'),
     mc('B', 'Trên đồ thị $(u - x)$ của một sóng hình sin, khoảng cách giữa hai đỉnh sóng liên tiếp bằng', ['biên độ sóng.', 'một bước sóng.', 'nửa bước sóng.', 'một chu kì.'], 'B', 'Hai đỉnh sóng liên tiếp cách nhau một bước sóng.'),
     mc('B', 'Trên đồ thị $(u - x)$ của một sóng hình sin, giá trị lớn nhất của $|u|$ bằng', ['bước sóng.', 'biên độ sóng.', 'tần số sóng.', 'tốc độ truyền sóng.'], 'B', 'Độ dịch chuyển lớn nhất của phần tử sóng là biên độ sóng.'),
@@ -650,8 +756,8 @@ var BANK = {
     sa('H', 'Một sóng có tốc độ truyền 4 m/s và tần số 10 Hz. Khoảng cách giữa hai điểm gần nhau nhất trên phương truyền sóng dao động ngược pha là bao nhiêu xentimét (cm)?', '20', '$\\lambda = \\dfrac{v}{f} = 0{,}4$ m; khoảng cách cần tìm $\\dfrac{\\lambda}{2} = 20$ cm.')
   ]);
 
-  /* PHIẾU 8 – Bài 15 */
-  mk(8, [
+  /* PHIẾU 16 – Bài 15 */
+  mk(16, [
     mc('B', 'Trong thí nghiệm đo tốc độ truyền âm bằng ống trụ, bộ phận dùng để thay đổi chiều dài cột không khí là', ['loa.', 'pit-tông.', 'máy phát tần số.', 'giá đỡ.'], 'B', 'Kéo pit-tông di chuyển trong ống để thay đổi chiều dài cột khí.'),
     mc('B', 'Nguồn âm trong thí nghiệm đo tốc độ truyền âm là', ['loa nối với máy phát tần số (hoặc âm thoa).', 'micro.', 'pit-tông.', 'dao động kí.'], 'A', 'Loa nối với máy phát tần số phát âm; có thể dùng âm thoa thay cho loa.'),
     mc('B', 'Âm trong ống nghe to nhất khi trong cột không khí có', ['sóng dừng.', 'sóng điện từ.', 'sóng ngang.', 'sóng tắt dần.'], 'A', 'Phép đo dựa trên hiện tượng sóng dừng trong cột không khí.'),
@@ -672,8 +778,8 @@ var BANK = {
     sa('H', 'Với tần số 500 Hz, hai vị trí liên tiếp của pit-tông có âm to nhất là 16 cm và 50 cm. Bước sóng của âm là bao nhiêu xentimét (cm)?', '68', '$\\lambda = 2(l_2 - l_1) = 2\\cdot 34 = 68$ cm.')
   ]);
 
-  /* PHIẾU 9 – Luyện tập Chương II */
-  mk(9, [
+  /* PHIẾU 17 – Luyện tập Chương II */
+  mk(17, [
     mc('B', 'Trong hệ SI, đơn vị của bước sóng là', ['giây (s).', 'héc (Hz).', 'mét (m).', 'mét trên giây (m/s).'], 'C', 'Bước sóng là một độ dài, đơn vị mét.'),
     mc('B', 'Sóng nào sau đây không phải là sóng cơ?', ['Sóng âm.', 'Sóng trên mặt nước.', 'Sóng vô tuyến.', 'Sóng trên sợi dây đàn hồi.'], 'C', 'Sóng vô tuyến là sóng điện từ.'),
     mc('B', 'Tia hồng ngoại có bước sóng trong chân không nằm trong khoảng', ['từ 0,38 μm đến 0,76 μm.', 'từ 0,76 μm đến 1 mm.', 'từ 1 nm đến 380 nm.', 'từ 30 pm đến 3 nm.'], 'B', 'Tia hồng ngoại: 0,76 μm đến 1 mm.'),
@@ -694,8 +800,8 @@ var BANK = {
     sa('H', 'Một ống sáo được coi như ống có một đầu kín, một đầu hở, cột khí dài 17 cm. Tốc độ truyền âm là 340 m/s. Tần số âm cơ bản là bao nhiêu héc (Hz)?', '500', '$L = \\dfrac{\\lambda}{4}$ nên $\\lambda = 0{,}68$ m; $f = \\dfrac{v}{\\lambda} = 500$ Hz.')
   ]);
 
-  /* PHIẾU 10 – Ôn tập Chương II */
-  mk(10, [
+  /* PHIẾU 18 – Ôn tập Chương II */
+  mk(18, [
     mc('B', 'Chu kì của sóng bằng', ['chu kì dao động của phần tử sóng.', 'thời gian sóng truyền hết môi trường.', 'quãng đường sóng truyền trong 1 s.', 'nghịch đảo của bước sóng.'], 'A', 'Chu kì sóng chính bằng chu kì dao động của phần tử sóng.'),
     mc('B', 'Sóng dọc là sóng trong đó các phần tử của môi trường dao động theo phương', ['vuông góc với phương truyền sóng.', 'trùng với phương truyền sóng.', 'thẳng đứng.', 'bất kì.'], 'B', 'Định nghĩa sóng dọc.'),
     mc('B', 'Theo SGK, sóng vi ba có bước sóng trong chân không nằm trong khoảng', ['từ 1 mm đến 1 m.', 'từ 1 m đến 100 km.', 'từ 0,38 μm đến 0,76 μm.', 'từ 1 nm đến 380 nm.'], 'A', 'Sóng vi ba: 1 mm đến 1 m.'),
@@ -714,6 +820,142 @@ var BANK = {
     sa('H', 'Thí nghiệm Young với $a = 1$ mm, $D = 2$ m; khoảng cách giữa 6 vân sáng liên tiếp là 5 mm. Bước sóng ánh sáng là bao nhiêu micrômét (μm)?', '0.5', '$5i = 5$ mm nên $i = 1$ mm; $\\lambda = \\dfrac{ia}{D} = 0{,}5$ μm.'),
     sa('H', 'Sợi dây dài 90 cm có hai đầu cố định, có sóng dừng với 3 bụng sóng; tốc độ truyền sóng trên dây là 24 m/s. Tần số sóng là bao nhiêu héc (Hz)?', '40', '$L = 3\\cdot\\dfrac{\\lambda}{2}$ nên $\\lambda = 0{,}6$ m; $f = \\dfrac{v}{\\lambda} = 40$ Hz.'),
     sa('H', 'Hai nguồn kết hợp cùng pha $S_1$, $S_2$ cách nhau 9 cm trên mặt nước, bước sóng 1,5 cm. Số điểm dao động với biên độ cực đại trên đoạn $S_1S_2$ (không kể hai nguồn) là bao nhiêu?', '11', 'Cực đại thoả $-S_1S_2 < k\\lambda < S_1S_2$: $-6 < k < 6$, có 11 giá trị của $k$.')
+  ]);
+})();
+
+/* ----- Đề ôn tập học kì theo cấu trúc thi tốt nghiệp THPT 2025: 18 TN + 4 Đ/S + 6 TLN ----- */
+(function () {
+  function mk(pid, list) { BANK[pid] = list.map(function (q, i) { q.id = 'p' + pid + 'q' + (i + 1); return q; }); }
+  function mc(level, text, options, key, explain) { return { type: 'mc', level: level, text: text, options: options, key: 'ABCD'.indexOf(key), explain: explain }; }
+  function tf(level, text, statements, key, explain) { return { type: 'tf', level: level, text: text, statements: statements, key: key.split('').map(function (c) { return c === 'D'; }), explain: explain }; }
+  function sa(level, text, key, explain) { return { type: 'sa', level: level, text: text, key: key, explain: explain }; }
+
+  /* PHIẾU 19 – Ôn tập học kì I, Đề 1 (Chương I, II) */
+  mk(19, [
+    mc('B', 'Dao động điều hoà là dao động trong đó li độ của vật là', ['một hàm bậc nhất của thời gian.', 'một hàm cosin (hay sin) của thời gian.', 'một hàm bậc hai của thời gian.', 'không đổi theo thời gian.'], 'B', 'Dao động điều hoà: $x = A\\cos(\\omega t + \\varphi)$.'),
+    mc('B', 'Trong phương trình dao động điều hoà $x = A\\cos(\\omega t + \\varphi)$, đại lượng $\\omega$ được gọi là', ['biên độ.', 'pha ban đầu.', 'tần số góc.', 'pha của dao động.'], 'C', '$\\omega$ là tần số góc, đơn vị rad/s.'),
+    mc('B', 'Chu kì của dao động điều hoà là', ['khoảng thời gian để vật thực hiện một dao động toàn phần.', 'số dao động toàn phần vật thực hiện trong một giây.', 'khoảng thời gian vật đi từ vị trí cân bằng ra biên.', 'quãng đường vật đi được trong một giây.'], 'A', 'Chu kì $T$ là thời gian thực hiện một dao động toàn phần.'),
+    mc('B', 'Trong dao động điều hoà, vận tốc của vật biến thiên điều hoà', ['cùng pha với li độ.', 'ngược pha với li độ.', 'sớm pha $\\dfrac{\\pi}{2}$ so với li độ.', 'trễ pha $\\dfrac{\\pi}{2}$ so với li độ.'], 'C', '$v = x\' = -\\omega A\\sin(\\omega t + \\varphi) = \\omega A\\cos(\\omega t + \\varphi + \\dfrac{\\pi}{2})$.'),
+    mc('B', 'Hệ thức liên hệ giữa gia tốc $a$ và li độ $x$ của vật dao động điều hoà với tần số góc $\\omega$ là', ['$a = \\omega x$', '$a = -\\omega x$', '$a = \\omega^2 x$', '$a = -\\omega^2 x$'], 'D', 'Gia tốc luôn ngược dấu và tỉ lệ với li độ: $a = -\\omega^2 x$.'),
+    mc('B', 'Một con lắc lò xo có độ cứng $k$ dao động điều hoà với biên độ $A$. Cơ năng của con lắc là', ['$W = kA$', '$W = \\dfrac{1}{2}kA^2$', '$W = \\dfrac{1}{2}kA$', '$W = kA^2$'], 'B', '$W = \\dfrac{1}{2}kA^2$, không đổi theo thời gian.'),
+    mc('B', 'Dao động tắt dần là dao động có', ['biên độ giảm dần theo thời gian.', 'tần số tăng dần theo thời gian.', 'biên độ không đổi theo thời gian.', 'chu kì tăng dần theo thời gian.'], 'A', 'Do lực cản, cơ năng và biên độ giảm dần.'),
+    mc('B', 'Hiện tượng cộng hưởng xảy ra khi', ['tần số của lực cưỡng bức lớn hơn tần số riêng của hệ.', 'tần số của lực cưỡng bức bằng tần số riêng của hệ.', 'biên độ lực cưỡng bức bằng biên độ dao động.', 'lực cản của môi trường rất lớn.'], 'B', 'Cộng hưởng: $f = f_0$, biên độ dao động cưỡng bức đạt cực đại.'),
+    mc('B', 'Sóng dọc truyền được trong', ['chất rắn, chất lỏng và chất khí.', 'chỉ chất rắn.', 'chỉ chất rắn và bề mặt chất lỏng.', 'chân không.'], 'A', 'Sóng dọc truyền được trong cả ba môi trường rắn, lỏng, khí.'),
+    mc('B', 'Phát biểu nào sau đây về sóng điện từ là đúng?', ['Sóng điện từ là sóng dọc.', 'Sóng điện từ không truyền được trong chân không.', 'Sóng điện từ là sóng ngang và truyền được trong chân không.', 'Sóng điện từ chỉ truyền được trong chất rắn.'], 'C', 'Sóng điện từ là sóng ngang, truyền được trong chân không với tốc độ $c$.'),
+    mc('H', 'Một vật dao động điều hoà với biên độ 5 cm. Quãng đường vật đi được trong một chu kì là', ['5 cm.', '10 cm.', '15 cm.', '20 cm.'], 'D', 'Trong một chu kì vật đi quãng đường $4A = 20$ cm.'),
+    mc('H', 'Một vật dao động điều hoà theo phương trình $x = 4\\cos(2\\pi t + \\dfrac{\\pi}{3})$ (cm). Tần số dao động của vật là', ['0,5 Hz.', '1 Hz.', '2 Hz.', '$2\\pi$ Hz.'], 'B', '$f = \\dfrac{\\omega}{2\\pi} = \\dfrac{2\\pi}{2\\pi} = 1$ Hz.'),
+    mc('H', 'Một con lắc lò xo gồm lò xo có độ cứng 100 N/m và vật nặng khối lượng 250 g. Chu kì dao động của con lắc là', ['$\\dfrac{\\pi}{10}$ s.', '$\\dfrac{\\pi}{20}$ s.', '$\\dfrac{\\pi}{5}$ s.', '$20$ s.'], 'A', '$\\omega = \\sqrt{\\dfrac{k}{m}} = 20$ rad/s; $T = \\dfrac{2\\pi}{\\omega} = \\dfrac{\\pi}{10}$ s.'),
+    mc('H', 'Trên một phương truyền sóng, khoảng cách ngắn nhất giữa hai điểm dao động ngược pha nhau là', ['$\\dfrac{\\lambda}{4}$', '$\\dfrac{\\lambda}{2}$', '$\\lambda$', '$2\\lambda$'], 'B', 'Ngược pha khi $d = (k + \\dfrac{1}{2})\\lambda$; nhỏ nhất là $\\dfrac{\\lambda}{2}$.'),
+    mc('H', 'Trong thí nghiệm Young về giao thoa ánh sáng, nếu giữ nguyên bước sóng và khoảng cách từ hai khe đến màn, tăng khoảng cách giữa hai khe lên 2 lần thì khoảng vân', ['tăng 2 lần.', 'giảm 2 lần.', 'không đổi.', 'giảm 4 lần.'], 'B', '$i = \\dfrac{\\lambda D}{a}$ nên $a$ tăng 2 lần thì $i$ giảm 2 lần.'),
+    mc('H', 'Khi có sóng dừng trên một sợi dây, khoảng cách giữa hai nút sóng liên tiếp bằng', ['một bước sóng.', 'nửa bước sóng.', 'một phần tư bước sóng.', 'hai bước sóng.'], 'B', 'Hai nút liên tiếp cách nhau $\\dfrac{\\lambda}{2}$.'),
+    mc('V', 'Một vật dao động điều hoà với biên độ 10 cm và tần số góc 10 rad/s. Khi vật ở li độ 6 cm thì tốc độ của vật là', ['60 cm/s.', '80 cm/s.', '100 cm/s.', '40 cm/s.'], 'B', '$v = \\omega\\sqrt{A^2 - x^2} = 10\\sqrt{10^2 - 6^2} = 80$ cm/s.'),
+    mc('V', 'Một sợi dây dài 1,2 m, hai đầu cố định, có sóng dừng với 3 bụng sóng. Tốc độ truyền sóng trên dây là 24 m/s. Tần số của sóng là', ['10 Hz.', '20 Hz.', '30 Hz.', '60 Hz.'], 'C', '$\\ell = 3\\dfrac{\\lambda}{2} \\Rightarrow \\lambda = 0{,}8$ m; $f = \\dfrac{v}{\\lambda} = 30$ Hz.'),
+    tf('B', 'Một vật dao động điều hoà theo phương trình $x = 6\\cos(4\\pi t)$ (cm).', ['Biên độ dao động của vật là 6 cm.', 'Tần số dao động của vật là 4 Hz.', 'Tại thời điểm $t = 0$, vật ở vị trí biên dương.', 'Chu kì dao động của vật là 0,5 s.'], 'DSDD', '$A = 6$ cm; $\\omega = 4\\pi$ rad/s nên $f = 2$ Hz, $T = 0{,}5$ s; $t = 0$: $x = 6$ cm (biên dương).'),
+    tf('H', 'Một con lắc lò xo nằm ngang có độ cứng 40 N/m dao động điều hoà với biên độ 5 cm, bỏ qua mọi ma sát.', ['Cơ năng của con lắc là 0,05 J.', 'Khi vật qua vị trí cân bằng, động năng của vật bằng cơ năng.', 'Khi vật ở li độ 2,5 cm thì động năng bằng thế năng.', 'Động năng và thế năng biến thiên tuần hoàn với chu kì bằng chu kì dao động của vật.'], 'DDSS', '$W = \\dfrac{1}{2}kA^2 = 0{,}05$ J. Ở $x = \\dfrac{A}{2}$: $W_t = \\dfrac{W}{4}$, $W_đ = 3W_t$. Động năng, thế năng biến thiên với chu kì $\\dfrac{T}{2}$.'),
+    tf('V', 'Một sóng cơ truyền trên mặt nước với tần số 10 Hz và tốc độ 40 cm/s.', ['Bước sóng là 4 cm.', 'Hai điểm trên cùng một phương truyền sóng cách nhau 2 cm dao động cùng pha.', 'Trong 2 s, sóng truyền đi được 80 cm.', 'Điểm trên phương truyền sóng cách nguồn 6 cm dao động trễ pha $3\\pi$ so với nguồn.'], 'DSDD', '$\\lambda = \\dfrac{v}{f} = 4$ cm; $d = 2$ cm $= \\dfrac{\\lambda}{2}$: ngược pha; $s = vt = 80$ cm; $\\Delta\\varphi = \\dfrac{2\\pi d}{\\lambda} = 3\\pi$.'),
+    tf('V', 'Trong thí nghiệm Young về giao thoa ánh sáng, khoảng cách giữa hai khe là 1 mm, khoảng cách từ hai khe đến màn là 2 m, ánh sáng đơn sắc có bước sóng 0,5 μm.', ['Khoảng vân là 1 mm.', 'Vân sáng bậc 3 cách vân sáng trung tâm 3 mm.', 'Vân tối thứ 2 cách vân sáng trung tâm 2 mm.', 'Nếu dịch màn ra xa hai khe thêm 0,5 m thì khoảng vân là 1,25 mm.'], 'DDSD', '$i = \\dfrac{\\lambda D}{a} = 1$ mm; $x_{s3} = 3i = 3$ mm; vân tối thứ 2: $x = 1{,}5i = 1{,}5$ mm; $D = 2{,}5$ m thì $i = 1{,}25$ mm.'),
+    sa('H', 'Một con lắc lò xo gồm vật nặng 100 g và lò xo có độ cứng 40 N/m. Chu kì dao động của con lắc là bao nhiêu giây? (Làm tròn kết quả đến chữ số hàng phần trăm.)', '0.31', '$T = 2\\pi\\sqrt{\\dfrac{m}{k}} = 2\\pi\\sqrt{\\dfrac{0{,}1}{40}} \\approx 0{,}31$ s.'),
+    sa('H', 'Một sóng âm có tần số 440 Hz truyền trong không khí với tốc độ 330 m/s. Bước sóng của sóng âm này là bao nhiêu mét?', '0.75', '$\\lambda = \\dfrac{v}{f} = \\dfrac{330}{440} = 0{,}75$ m.'),
+    sa('V', 'Một vật dao động điều hoà với biên độ 4 cm và chu kì 0,5 s. Tốc độ cực đại của vật là bao nhiêu cm/s? (Làm tròn kết quả đến hàng đơn vị.)', '50', '$v_{max} = \\omega A = \\dfrac{2\\pi}{0{,}5}\\cdot 4 = 16\\pi \\approx 50$ cm/s.'),
+    sa('V', 'Một con lắc lò xo có độ cứng 100 N/m dao động điều hoà với biên độ 6 cm. Khi vật ở li độ 3 cm thì động năng của vật là bao nhiêu mJ?', '135', '$W_đ = \\dfrac{1}{2}k(A^2 - x^2) = \\dfrac{1}{2}\\cdot 100\\cdot(0{,}06^2 - 0{,}03^2) = 0{,}135$ J $= 135$ mJ.'),
+    sa('V', 'Một sợi dây đàn dài 0,6 m, hai đầu cố định, dao động với tần số 100 Hz thì trên dây có sóng dừng với 4 bụng sóng. Tốc độ truyền sóng trên dây là bao nhiêu m/s?', '30', '$\\ell = 4\\dfrac{\\lambda}{2} \\Rightarrow \\lambda = 0{,}3$ m; $v = \\lambda f = 30$ m/s.'),
+    sa('V', 'Trong thí nghiệm Young, khoảng cách giữa hai khe là 0,5 mm, khoảng cách từ hai khe đến màn là 1,5 m. Khoảng cách giữa 5 vân sáng liên tiếp là 6 mm. Bước sóng ánh sáng dùng trong thí nghiệm là bao nhiêu μm?', '0.5', '5 vân sáng liên tiếp: $4i = 6$ mm $\\Rightarrow i = 1{,}5$ mm; $\\lambda = \\dfrac{ia}{D} = \\dfrac{1{,}5\\cdot 0{,}5}{1{,}5\\cdot 10^3}$ mm $= 0{,}5$ μm.')
+  ]);
+
+  /* PHIẾU 20 – Ôn tập học kì I, Đề 2 (Chương I, II) */
+  mk(20, [
+    mc('B', 'Trong hệ SI, đơn vị của tần số góc là', ['Hz.', 'rad/s.', 's.', 'rad.'], 'B', 'Tần số góc $\\omega$ có đơn vị rad/s.'),
+    mc('B', 'Pha ban đầu $\\varphi$ của dao động điều hoà cho biết', ['biên độ dao động của vật.', 'trạng thái dao động của vật tại thời điểm $t = 0$.', 'chu kì dao động của vật.', 'tốc độ cực đại của vật.'], 'B', '$\\varphi$ xác định li độ và chiều chuyển động của vật lúc $t = 0$.'),
+    mc('B', 'Đồ thị li độ – thời gian của một vật dao động điều hoà có dạng', ['đường thẳng.', 'đường parabol.', 'đường hình sin.', 'đường hypebol.'], 'C', 'Li độ là hàm cosin của thời gian nên đồ thị là đường hình sin.'),
+    mc('B', 'Khi vật dao động điều hoà đi tới vị trí biên thì', ['vận tốc cực đại, gia tốc bằng 0.', 'vận tốc bằng 0, gia tốc có độ lớn cực đại.', 'vận tốc và gia tốc đều bằng 0.', 'vận tốc và gia tốc đều cực đại.'], 'B', 'Ở biên: $v = 0$, $|a| = \\omega^2 A$ cực đại.'),
+    mc('B', 'Trong dao động điều hoà của con lắc lò xo (bỏ qua ma sát), đại lượng không đổi theo thời gian là', ['li độ.', 'động năng.', 'thế năng.', 'cơ năng.'], 'D', 'Bỏ qua ma sát, cơ năng được bảo toàn.'),
+    mc('B', 'Nguyên nhân gây ra dao động tắt dần là', ['lực cản của môi trường.', 'trọng lực tác dụng lên vật.', 'lực đàn hồi của lò xo.', 'quán tính của vật.'], 'A', 'Lực cản làm cơ năng chuyển dần thành nhiệt năng.'),
+    mc('B', 'Sóng cơ không truyền được trong', ['chất rắn.', 'chất lỏng.', 'chất khí.', 'chân không.'], 'D', 'Sóng cơ cần môi trường vật chất để truyền.'),
+    mc('B', 'Trong các bức xạ sau, bức xạ có bước sóng ngắn nhất là', ['tia tử ngoại.', 'tia X.', 'tia gamma.', 'ánh sáng nhìn thấy.'], 'C', 'Trong thang sóng điện từ, tia gamma có bước sóng ngắn nhất.'),
+    mc('B', 'Hai nguồn kết hợp là hai nguồn dao động', ['cùng biên độ.', 'cùng phương, cùng tần số và có hiệu số pha không đổi theo thời gian.', 'cùng pha ban đầu và khác tần số.', 'có cùng năng lượng.'], 'B', 'Điều kiện để có giao thoa ổn định.'),
+    mc('B', 'Trong sóng dừng, những điểm luôn đứng yên được gọi là', ['bụng sóng.', 'nút sóng.', 'nguồn sóng.', 'đỉnh sóng.'], 'B', 'Điểm luôn đứng yên là nút sóng.'),
+    mc('H', 'Một vật dao động điều hoà theo phương trình $x = 5\\cos(\\pi t)$ (cm). Li độ của vật tại thời điểm $t = 1$ s là', ['5 cm.', '0 cm.', '–5 cm.', '2,5 cm.'], 'C', '$x = 5\\cos\\pi = -5$ cm.'),
+    mc('H', 'Chu kì dao động nhỏ của con lắc đơn là $T = 2\\pi\\sqrt{\\dfrac{\\ell}{g}}$. Nếu tăng chiều dài dây treo lên 4 lần thì chu kì', ['tăng 4 lần.', 'tăng 2 lần.', 'giảm 2 lần.', 'không đổi.'], 'B', '$T \\sim \\sqrt{\\ell}$ nên $\\ell$ tăng 4 lần thì $T$ tăng 2 lần.'),
+    mc('H', 'Một vật dao động điều hoà có tốc độ cực đại 20 cm/s và biên độ 4 cm. Tần số góc của dao động là', ['5 rad/s.', '80 rad/s.', '0,2 rad/s.', '10 rad/s.'], 'A', '$\\omega = \\dfrac{v_{max}}{A} = \\dfrac{20}{4} = 5$ rad/s.'),
+    mc('H', 'Một sóng có tần số 50 Hz; khoảng cách giữa hai đỉnh sóng liên tiếp là 2 cm. Tốc độ truyền sóng là', ['25 cm/s.', '1 m/s.', '50 cm/s.', '2 m/s.'], 'B', '$\\lambda = 2$ cm; $v = \\lambda f = 100$ cm/s $= 1$ m/s.'),
+    mc('H', 'Một sóng điện từ có tần số 100 MHz truyền trong chân không. Bước sóng của nó là', ['0,3 m.', '3 m.', '30 m.', '300 m.'], 'B', '$\\lambda = \\dfrac{c}{f} = \\dfrac{3\\cdot 10^8}{10^8} = 3$ m.'),
+    mc('H', 'Trong giao thoa sóng nước với hai nguồn cùng pha, điểm M có hiệu đường đi $d_2 - d_1 = 2\\lambda$ là điểm', ['dao động với biên độ cực đại.', 'đứng yên.', 'dao động với biên độ bằng biên độ một nguồn.', 'không xác định được.'], 'A', 'Hai nguồn cùng pha: cực đại khi $d_2 - d_1 = k\\lambda$.'),
+    mc('V', 'Một con lắc lò xo dao động điều hoà với biên độ 8 cm. Động năng của vật bằng 3 lần thế năng khi vật ở li độ', ['$\\pm 2$ cm.', '$\\pm 4$ cm.', '$\\pm 4\\sqrt{3}$ cm.', '$\\pm 6$ cm.'], 'B', '$W_đ = 3W_t \\Rightarrow W_t = \\dfrac{W}{4} \\Rightarrow x = \\pm\\dfrac{A}{2} = \\pm 4$ cm.'),
+    mc('V', 'Trên mặt nước có hai nguồn kết hợp cùng pha $S_1$, $S_2$ cách nhau 10 cm, bước sóng 3 cm. Số điểm dao động với biên độ cực đại trên đoạn $S_1S_2$ là', ['5.', '6.', '7.', '9.'], 'C', '$-\\dfrac{S_1S_2}{\\lambda} < k < \\dfrac{S_1S_2}{\\lambda} \\Rightarrow -3{,}33 < k < 3{,}33$: có 7 giá trị.'),
+    tf('B', 'Xét các phát biểu về sóng điện từ.', ['Sóng điện từ là sóng ngang.', 'Sóng điện từ không truyền được trong chân không.', 'Trong chân không, mọi sóng điện từ truyền với tốc độ $c \\approx 3\\cdot 10^8$ m/s.', 'Tia hồng ngoại có bước sóng nhỏ hơn bước sóng của ánh sáng tím.'], 'DSDS', 'Sóng điện từ là sóng ngang, truyền được trong chân không với tốc độ $c$; tia hồng ngoại có bước sóng lớn hơn ánh sáng đỏ.'),
+    tf('H', 'Một vật dao động điều hoà theo phương trình $x = 10\\cos(2\\pi t - \\dfrac{\\pi}{2})$ (cm).', ['Biên độ dao động là 10 cm.', 'Tại thời điểm $t = 0$, vật đi qua vị trí cân bằng.', 'Tại thời điểm $t = 0$, vật chuyển động theo chiều âm.', 'Gia tốc cực đại của vật có độ lớn khoảng 3,95 m/s².'], 'DDSD', '$t = 0$: $x = 0$, $v = -\\omega A\\sin(-\\dfrac{\\pi}{2}) > 0$ nên vật đi theo chiều dương; $a_{max} = \\omega^2 A = 4\\pi^2\\cdot 0{,}1 \\approx 3{,}95$ m/s².'),
+    tf('V', 'Một sợi dây AB dài 90 cm, hai đầu cố định, có sóng dừng với tần số 20 Hz; trên dây có 3 bụng sóng.', ['Bước sóng là 60 cm.', 'Tốc độ truyền sóng trên dây là 12 m/s.', 'Trên dây có 3 nút sóng, kể cả A và B.', 'Nếu tăng tần số lên 40 Hz (tốc độ truyền sóng không đổi) thì trên dây có 6 bụng sóng.'], 'DDSD', '$\\ell = 3\\dfrac{\\lambda}{2} \\Rightarrow \\lambda = 60$ cm; $v = 12$ m/s; 3 bụng thì có 4 nút; $f = 40$ Hz: $\\lambda = 30$ cm, $\\ell = 6\\dfrac{\\lambda}{2}$: 6 bụng.'),
+    tf('V', 'Một con lắc lò xo gồm vật nặng 200 g và lò xo có độ cứng 80 N/m, dao động điều hoà với biên độ 5 cm.', ['Tần số góc của dao động là 20 rad/s.', 'Cơ năng của con lắc là 0,1 J.', 'Tốc độ cực đại của vật là 1 m/s.', 'Khi vật ở li độ 3 cm, động năng của vật là 0,036 J.'], 'DDDS', '$\\omega = \\sqrt{\\dfrac{80}{0{,}2}} = 20$ rad/s; $W = \\dfrac{1}{2}\\cdot 80\\cdot 0{,}05^2 = 0{,}1$ J; $v_{max} = \\omega A = 1$ m/s; $x = 3$ cm: $W_t = 0{,}036$ J nên $W_đ = 0{,}064$ J.'),
+    sa('H', 'Một vật dao động điều hoà thực hiện 30 dao động toàn phần trong 15 s. Tần số dao động của vật là bao nhiêu Hz?', '2', '$f = \\dfrac{30}{15} = 2$ Hz.'),
+    sa('H', 'Một bức xạ điện từ có bước sóng 600 nm trong chân không. Tần số của bức xạ này là $x\\cdot 10^{14}$ Hz. Giá trị của $x$ là bao nhiêu?', '5', '$f = \\dfrac{c}{\\lambda} = \\dfrac{3\\cdot 10^8}{6\\cdot 10^{-7}} = 5\\cdot 10^{14}$ Hz.'),
+    sa('V', 'Một con lắc lò xo dao động điều hoà với chu kì 0,4 s và biên độ 5 cm. Độ lớn gia tốc cực đại của vật là bao nhiêu m/s²? (Làm tròn kết quả đến chữ số hàng phần mười.)', '12.3', '$\\omega = \\dfrac{2\\pi}{0{,}4} = 5\\pi$ rad/s; $a_{max} = \\omega^2 A = 25\\pi^2\\cdot 0{,}05 \\approx 12{,}3$ m/s².'),
+    sa('V', 'Một sóng cơ có tần số 10 Hz truyền với tốc độ 2 m/s. Hai điểm trên cùng một phương truyền sóng cách nhau 25 cm dao động lệch pha nhau $k\\pi$ rad. Giá trị của $k$ là bao nhiêu?', '2.5', '$\\lambda = 0{,}2$ m; $\\Delta\\varphi = \\dfrac{2\\pi d}{\\lambda} = \\dfrac{2\\pi\\cdot 0{,}25}{0{,}2} = 2{,}5\\pi$.'),
+    sa('V', 'Trong thí nghiệm Young, ánh sáng có bước sóng 0,6 μm, khoảng cách giữa hai khe là 1,2 mm, khoảng cách từ hai khe đến màn là 2 m. Khoảng cách giữa vân sáng bậc 2 và vân sáng bậc 5 ở cùng một phía vân trung tâm là bao nhiêu mm?', '3', '$i = \\dfrac{\\lambda D}{a} = 1$ mm; khoảng cách $= (5 - 2)i = 3$ mm.'),
+    sa('V', 'Một con lắc lò xo có độ cứng 50 N/m dao động điều hoà với cơ năng 0,04 J. Biên độ dao động là bao nhiêu cm?', '4', '$A = \\sqrt{\\dfrac{2W}{k}} = \\sqrt{\\dfrac{0{,}08}{50}} = 0{,}04$ m $= 4$ cm.')
+  ]);
+
+  /* PHIẾU 34 – Ôn tập học kì II, Đề 1 (Chương III, IV) */
+  mk(34, [
+    mc('B', 'Trong hệ SI, đơn vị của điện dung là', ['vôn (V).', 'culông (C).', 'fara (F).', 'ôm (Ω).'], 'C', 'Điện dung đo bằng fara (F).'),
+    mc('B', 'Theo định luật Coulomb, lực tương tác giữa hai điện tích điểm đứng yên trong chân không', ['tỉ lệ thuận với khoảng cách giữa chúng.', 'tỉ lệ nghịch với khoảng cách giữa chúng.', 'tỉ lệ thuận với tích độ lớn hai điện tích và tỉ lệ nghịch với bình phương khoảng cách.', 'không phụ thuộc khoảng cách giữa chúng.'], 'C', '$F = k\\dfrac{|q_1q_2|}{r^2}$.'),
+    mc('B', 'Cường độ điện trường tại một điểm là đại lượng đặc trưng cho điện trường về', ['khả năng thực hiện công.', 'phương diện tác dụng lực.', 'phương diện năng lượng.', 'tốc độ biến thiên của điện trường.'], 'B', '$\\vec{E} = \\dfrac{\\vec{F}}{q}$ đặc trưng cho điện trường về phương diện tác dụng lực.'),
+    mc('B', 'Trong hệ SI, đơn vị của cường độ điện trường là', ['V/m.', 'V·m.', 'N·m.', 'C/m.'], 'A', 'Đơn vị của $E$ là V/m (hoặc N/C).'),
+    mc('B', 'Đường sức của điện trường đều là', ['những đường cong kín.', 'những đường thẳng song song, cách đều nhau.', 'những đường tròn đồng tâm.', 'những đường thẳng xuất phát từ một điểm.'], 'B', 'Điện trường đều có đường sức là các đường thẳng song song cách đều.'),
+    mc('B', 'Hệ thức liên hệ giữa hiệu điện thế $U$ giữa hai bản phẳng và cường độ điện trường đều $E$ giữa hai bản cách nhau $d$ là', ['$U = \\dfrac{E}{d}$', '$U = Ed$', '$U = \\dfrac{d}{E}$', '$U = Ed^2$'], 'B', '$E = \\dfrac{U}{d}$ nên $U = Ed$.'),
+    mc('B', 'Cường độ dòng điện được xác định bằng công thức', ['$I = q\\Delta t$', '$I = \\dfrac{\\Delta q}{\\Delta t}$', '$I = \\dfrac{\\Delta t}{\\Delta q}$', '$I = UR$'], 'B', '$I = \\dfrac{\\Delta q}{\\Delta t}$.'),
+    mc('B', 'Biểu thức của định luật Ohm cho đoạn mạch chỉ có điện trở $R$ là', ['$I = \\dfrac{U}{R}$', '$I = UR$', '$I = \\dfrac{R}{U}$', '$U = \\dfrac{I}{R}$'], 'A', 'Định luật Ohm: $I = \\dfrac{U}{R}$.'),
+    mc('B', 'Suất điện động của nguồn điện đặc trưng cho', ['khả năng tích điện của nguồn.', 'khả năng thực hiện công của lực lạ bên trong nguồn.', 'điện trở trong của nguồn.', 'cường độ dòng điện qua nguồn.'], 'B', '$\\mathscr{E} = \\dfrac{A}{q}$: công của lực lạ trên một đơn vị điện tích.'),
+    mc('B', 'Công suất điện của một đoạn mạch có hiệu điện thế $U$ và cường độ dòng điện $I$ là', ['$P = \\dfrac{U}{I}$', '$P = UI$', '$P = UIt$', '$P = U^2 I$'], 'B', '$P = UI$.'),
+    mc('H', 'Khi khoảng cách giữa hai điện tích điểm tăng lên 2 lần thì độ lớn lực tương tác giữa chúng', ['tăng 2 lần.', 'giảm 2 lần.', 'giảm 4 lần.', 'tăng 4 lần.'], 'C', '$F \\sim \\dfrac{1}{r^2}$.'),
+    mc('H', 'Một điện tích $q = 2\\cdot 10^{-6}$ C đặt trong điện trường có cường độ 5000 V/m. Độ lớn lực điện tác dụng lên điện tích là', ['$10^{-2}$ N.', '$2{,}5\\cdot 10^{-3}$ N.', '$4\\cdot 10^{-10}$ N.', '$10^{-1}$ N.'], 'A', '$F = |q|E = 2\\cdot 10^{-6}\\cdot 5000 = 10^{-2}$ N.'),
+    mc('H', 'Một tụ điện có điện dung 20 μF được mắc vào hiệu điện thế 10 V. Điện tích của tụ là', ['$2\\cdot 10^{-4}$ C.', '$2\\cdot 10^{-5}$ C.', '$2$ C.', '$0{,}5\\cdot 10^{-6}$ C.'], 'A', '$Q = CU = 20\\cdot 10^{-6}\\cdot 10 = 2\\cdot 10^{-4}$ C.'),
+    mc('H', 'Dòng điện không đổi có cường độ 2 A chạy qua một dây dẫn trong 10 s. Điện lượng chuyển qua tiết diện thẳng của dây là', ['5 C.', '20 C.', '0,2 C.', '12 C.'], 'B', '$q = It = 20$ C.'),
+    mc('H', 'Một nguồn điện có suất điện động 12 V, điện trở trong 1 Ω, mắc với điện trở ngoài 5 Ω thành mạch kín. Cường độ dòng điện trong mạch là', ['2,4 A.', '2 A.', '12 A.', '3 A.'], 'B', '$I = \\dfrac{\\mathscr{E}}{R + r} = \\dfrac{12}{6} = 2$ A.'),
+    mc('H', 'Một dây dẫn kim loại đồng chất, tiết diện đều. Nếu tăng chiều dài dây lên 2 lần và giữ nguyên tiết diện thì điện trở của dây', ['giảm 2 lần.', 'tăng 2 lần.', 'tăng 4 lần.', 'không đổi.'], 'B', '$R = \\rho\\dfrac{\\ell}{S}$ tỉ lệ thuận với $\\ell$.'),
+    mc('V', 'Hai điện tích điểm $q_1 = q_2 = 4\\cdot 10^{-8}$ C đặt cách nhau 3 cm trong không khí. Độ lớn lực tương tác giữa chúng là', ['$1{,}6\\cdot 10^{-2}$ N.', '$4{,}8\\cdot 10^{-4}$ N.', '$1{,}6\\cdot 10^{-4}$ N.', '$5{,}3\\cdot 10^{-3}$ N.'], 'A', '$F = 9\\cdot 10^9\\cdot\\dfrac{(4\\cdot 10^{-8})^2}{(0{,}03)^2} = 1{,}6\\cdot 10^{-2}$ N.'),
+    mc('V', 'Một bóng đèn loại 6 V – 3 W được mắc nối tiếp với điện trở $R$ vào nguồn có hiệu điện thế 9 V (bỏ qua điện trở trong). Để đèn sáng bình thường thì $R$ bằng', ['3 Ω.', '6 Ω.', '12 Ω.', '18 Ω.'], 'B', '$I_{đm} = \\dfrac{P}{U} = 0{,}5$ A; $U_R = 9 - 6 = 3$ V; $R = \\dfrac{3}{0{,}5} = 6$ Ω.'),
+    tf('B', 'Xét các phát biểu về tụ điện.', ['Tụ điện là hệ hai vật dẫn đặt gần nhau và ngăn cách nhau bằng một lớp cách điện.', 'Điện dung của tụ điện phụ thuộc vào hiệu điện thế đặt vào hai bản tụ.', 'Năng lượng của tụ điện được tính bằng $W = \\dfrac{1}{2}CU^2$.', 'Khi ghép song song các tụ điện, điện dung tương đương nhỏ hơn điện dung của mỗi tụ.'], 'DSDS', 'Điện dung chỉ phụ thuộc cấu tạo tụ; ghép song song: $C = C_1 + C_2 + \\ldots$ lớn hơn mỗi tụ.'),
+    tf('H', 'Một điện tích điểm $Q = 8\\cdot 10^{-9}$ C đặt tại điểm O trong không khí.', ['Vectơ cường độ điện trường tại một điểm M hướng ra xa Q.', 'Cường độ điện trường tại M cách O 3 cm có độ lớn $8\\cdot 10^4$ V/m.', 'Cường độ điện trường tại N cách O 6 cm bằng một nửa cường độ điện trường tại M.', 'Đặt điện tích $q = -2\\cdot 10^{-9}$ C tại M thì lực điện tác dụng lên q có độ lớn $1{,}6\\cdot 10^{-4}$ N và hướng về phía Q.'], 'DDSD', '$Q > 0$ nên $\\vec{E}$ hướng ra xa; $E_M = 9\\cdot 10^9\\cdot\\dfrac{8\\cdot 10^{-9}}{0{,}03^2} = 8\\cdot 10^4$ V/m; $r$ tăng 2 lần thì $E$ giảm 4 lần; $F = |q|E = 1{,}6\\cdot 10^{-4}$ N, $q < 0$ nên lực hướng về Q.'),
+    tf('V', 'Hai bản kim loại phẳng song song đặt cách nhau 2 cm, hiệu điện thế giữa hai bản là 100 V. Điện trường giữa hai bản là điện trường đều. Điện tích nguyên tố $e = 1{,}6\\cdot 10^{-19}$ C.', ['Cường độ điện trường giữa hai bản là 5000 V/m.', 'Khi một electron di chuyển từ bản dương sang bản âm, công của lực điện là dương.', 'Khi một proton di chuyển từ bản dương sang bản âm, lực điện thực hiện công $1{,}6\\cdot 10^{-17}$ J.', 'Lực điện tác dụng lên một electron ở giữa hai bản có độ lớn $8\\cdot 10^{-16}$ N.'], 'DSDD', '$E = \\dfrac{U}{d} = 5000$ V/m; electron: $A = qU = -e\\cdot 100 < 0$; proton: $A = eU = 1{,}6\\cdot 10^{-17}$ J; $F = eE = 8\\cdot 10^{-16}$ N.'),
+    tf('V', 'Một nguồn điện có suất điện động 12 V, điện trở trong 2 Ω được nối với một biến trở R thành mạch kín.', ['Khi R = 4 Ω, cường độ dòng điện trong mạch là 2 A.', 'Khi R = 4 Ω, hiệu điện thế giữa hai cực của nguồn là 8 V.', 'Khi R = 2 Ω, công suất tiêu thụ trên R lớn nhất và bằng 18 W.', 'Khi tăng R, hiệu điện thế mạch ngoài giảm.'], 'DDDS', '$I = \\dfrac{12}{6} = 2$ A; $U = IR = 8$ V; $R = r$: $I = 3$ A, $P = I^2R = 18$ W (cực đại); $U = \\mathscr{E} - Ir$ tăng khi R tăng.'),
+    sa('H', 'Một dòng điện không đổi có cường độ 0,5 A chạy qua một dây dẫn trong 1 phút. Điện lượng chuyển qua tiết diện thẳng của dây là bao nhiêu culông?', '30', '$q = It = 0{,}5\\cdot 60 = 30$ C.'),
+    sa('H', 'Một tụ điện có điện dung 5 μF được tích điện ở hiệu điện thế 20 V. Năng lượng của tụ điện là bao nhiêu mJ?', '1', '$W = \\dfrac{1}{2}CU^2 = \\dfrac{1}{2}\\cdot 5\\cdot 10^{-6}\\cdot 400 = 10^{-3}$ J $= 1$ mJ.'),
+    sa('V', 'Hai điện tích điểm có độ lớn bằng nhau đặt cách nhau 10 cm trong chân không thì đẩy nhau một lực $9\\cdot 10^{-3}$ N. Độ lớn mỗi điện tích là $x\\cdot 10^{-8}$ C. Giá trị của $x$ là bao nhiêu?', '10', '$q^2 = \\dfrac{Fr^2}{k} = \\dfrac{9\\cdot 10^{-3}\\cdot 0{,}01}{9\\cdot 10^9} = 10^{-14} \\Rightarrow q = 10^{-7}$ C $= 10\\cdot 10^{-8}$ C.'),
+    sa('V', 'Một điện tích $q = 5\\cdot 10^{-6}$ C di chuyển 4 cm dọc theo một đường sức, cùng chiều đường sức, trong điện trường đều có cường độ 1000 V/m. Công của lực điện là bao nhiêu mJ?', '0.2', '$A = qEd = 5\\cdot 10^{-6}\\cdot 1000\\cdot 0{,}04 = 2\\cdot 10^{-4}$ J $= 0{,}2$ mJ.'),
+    sa('V', 'Một ấm điện loại 220 V – 1000 W được dùng đúng định mức trong 30 phút. Điện năng ấm tiêu thụ là bao nhiêu kW·h?', '0.5', '$A = Pt = 1\\ \\text{kW}\\cdot 0{,}5\\ \\text{h} = 0{,}5$ kW·h.'),
+    sa('V', 'Một nguồn điện có suất điện động 6 V, điện trở trong 1 Ω, mạch ngoài gồm hai điện trở $R_1 = 2$ Ω và $R_2 = 3$ Ω mắc nối tiếp. Hiệu điện thế giữa hai đầu $R_2$ là bao nhiêu vôn?', '3', '$I = \\dfrac{6}{2 + 3 + 1} = 1$ A; $U_2 = IR_2 = 3$ V.')
+  ]);
+
+  /* PHIẾU 35 – Ôn tập học kì II, Đề 2 (Chương III, IV) */
+  mk(35, [
+    mc('B', 'Hệ số tỉ lệ $k$ trong định luật Coulomb (trong chân không) có giá trị gần đúng là', ['$9\\cdot 10^{9}$ N·m²/C².', '$9\\cdot 10^{-9}$ N·m²/C².', '$6{,}67\\cdot 10^{-11}$ N·m²/kg².', '$1{,}6\\cdot 10^{-19}$ C.'], 'A', '$k = 9\\cdot 10^9$ N·m²/C².'),
+    mc('B', 'Điện trường là', ['môi trường không khí bao quanh điện tích.', 'môi trường bao quanh điện tích, gắn với điện tích và tác dụng lực điện lên điện tích khác đặt trong nó.', 'môi trường dẫn điện.', 'vùng không gian không có điện tích.'], 'B', 'Điện trường tồn tại xung quanh điện tích và tác dụng lực điện lên điện tích khác.'),
+    mc('B', 'Điện thế tại một điểm M trong điện trường được xác định bằng', ['$V_M = qW_M$', '$V_M = \\dfrac{W_M}{q}$', '$V_M = \\dfrac{q}{W_M}$', '$V_M = W_M + q$'], 'B', '$V_M = \\dfrac{W_M}{q}$ (hay $\\dfrac{A_{M\\infty}}{q}$).'),
+    mc('B', 'Đơn vị của hiệu điện thế là', ['ampe (A).', 'vôn (V).', 'oát (W).', 'jun (J).'], 'B', 'Hiệu điện thế đo bằng vôn.'),
+    mc('B', 'Điện dung của tụ điện được xác định bằng công thức', ['$C = QU$', '$C = \\dfrac{U}{Q}$', '$C = \\dfrac{Q}{U}$', '$C = \\dfrac{Q^2}{U}$'], 'C', '$C = \\dfrac{Q}{U}$.'),
+    mc('B', 'Chiều quy ước của dòng điện là chiều dịch chuyển có hướng của', ['các electron.', 'các ion âm.', 'các điện tích dương.', 'các nguyên tử.'], 'C', 'Quy ước: chiều dòng điện là chiều dịch chuyển của điện tích dương.'),
+    mc('B', 'Điện trở của dây dẫn kim loại', ['giảm khi nhiệt độ tăng.', 'tăng khi nhiệt độ tăng.', 'không phụ thuộc nhiệt độ.', 'bằng 0 ở nhiệt độ phòng.'], 'B', 'Nhiệt độ tăng, các ion dao động mạnh hơn, cản trở electron nhiều hơn.'),
+    mc('B', 'Trong hệ SI, đơn vị của điện trở suất là', ['Ω.', 'Ω/m.', 'Ω·m.', 'Ω·m²'], 'C', '$\\rho = \\dfrac{RS}{\\ell}$ có đơn vị Ω·m.'),
+    mc('B', 'Một nguồn điện có suất điện động $\\mathscr{E}$, điện trở trong $r$, mắc thành mạch kín có dòng điện $I$. Hiệu điện thế mạch ngoài là', ['$U = \\mathscr{E} + Ir$', '$U = \\mathscr{E} - Ir$', '$U = Ir$', '$U = \\dfrac{\\mathscr{E}}{r}$'], 'B', '$U = \\mathscr{E} - Ir$.'),
+    mc('B', 'Nhiệt lượng toả ra trên điện trở $R$ có dòng điện $I$ chạy qua trong thời gian $t$ là', ['$Q = IRt$', '$Q = I^2Rt$', '$Q = IR^2t$', '$Q = \\dfrac{I^2t}{R}$'], 'B', 'Định luật Joule – Lenz: $Q = I^2Rt$.'),
+    mc('H', 'Hai điện tích điểm trong chân không tương tác với nhau một lực F. Đặt chúng trong dầu có hằng số điện môi bằng 2 và giữ nguyên khoảng cách thì lực tương tác là', ['2F.', '$\\dfrac{F}{2}$.', '4F.', '$\\dfrac{F}{4}$.'], 'B', '$F\' = \\dfrac{F}{\\varepsilon} = \\dfrac{F}{2}$.'),
+    mc('H', 'Hiệu điện thế $U_{MN} = 10$ V. Công của lực điện khi điện tích $q = 2$ μC di chuyển từ M đến N là', ['$2\\cdot 10^{-5}$ J.', '$5\\cdot 10^{-6}$ J.', '$20$ J.', '$2\\cdot 10^{-6}$ J.'], 'A', '$A = qU_{MN} = 2\\cdot 10^{-6}\\cdot 10 = 2\\cdot 10^{-5}$ J.'),
+    mc('H', 'Ba tụ điện giống nhau, mỗi tụ có điện dung 6 μF, được ghép nối tiếp. Điện dung của bộ tụ là', ['18 μF.', '2 μF.', '3 μF.', '6 μF.'], 'B', 'Nối tiếp: $\\dfrac{1}{C} = \\dfrac{3}{6} \\Rightarrow C = 2$ μF.'),
+    mc('H', 'Một electron chuyển động trong điện trường đều. Lực điện tác dụng lên electron', ['cùng chiều đường sức điện.', 'ngược chiều đường sức điện.', 'vuông góc với đường sức điện.', 'bằng 0.'], 'B', 'Electron mang điện âm nên $\\vec{F} = q\\vec{E}$ ngược chiều $\\vec{E}$.'),
+    mc('H', 'Dòng điện có cường độ 1,6 A chạy qua một dây dẫn. Biết $e = 1{,}6\\cdot 10^{-19}$ C. Số electron chuyển qua tiết diện thẳng của dây trong 1 s là', ['$10^{18}$.', '$10^{19}$.', '$1{,}6\\cdot 10^{19}$.', '$2{,}56\\cdot 10^{-19}$.'], 'B', '$N = \\dfrac{It}{e} = \\dfrac{1{,}6}{1{,}6\\cdot 10^{-19}} = 10^{19}$.'),
+    mc('H', 'Hai điện trở $R_1 = 4$ Ω và $R_2 = 12$ Ω mắc song song. Điện trở tương đương của đoạn mạch là', ['16 Ω.', '8 Ω.', '3 Ω.', '0,33 Ω.'], 'C', '$R = \\dfrac{R_1R_2}{R_1 + R_2} = \\dfrac{48}{16} = 3$ Ω.'),
+    mc('V', 'Mắc một nguồn điện với điện trở $R_1 = 2$ Ω thì dòng điện trong mạch là 2 A; thay bằng điện trở $R_2 = 5$ Ω thì dòng điện là 1 A. Suất điện động và điện trở trong của nguồn là', ['6 V; 1 Ω.', '4 V; 0 Ω.', '5 V; 0,5 Ω.', '7 V; 1,5 Ω.'], 'A', '$\\mathscr{E} = 2(2 + r) = 1(5 + r) \\Rightarrow r = 1$ Ω, $\\mathscr{E} = 6$ V.'),
+    mc('V', 'Một bếp điện có điện trở 40 Ω, cường độ dòng điện qua bếp là 5 A. Nhiệt lượng bếp toả ra trong 20 phút là', ['$4\\cdot 10^{3}$ J.', '$2{,}4\\cdot 10^{5}$ J.', '$1{,}2\\cdot 10^{6}$ J.', '$6\\cdot 10^{4}$ J.'], 'C', '$Q = I^2Rt = 25\\cdot 40\\cdot 1200 = 1{,}2\\cdot 10^6$ J.'),
+    tf('B', 'Xét các phát biểu về dòng điện và nguồn điện.', ['Dòng điện là dòng chuyển dời có hướng của các hạt mang điện.', 'Trong kim loại, hạt tải điện là các ion dương.', 'Pin điện hoá là một loại nguồn điện.', 'Suất điện động của nguồn điện có đơn vị là ampe.'], 'DSDS', 'Hạt tải điện trong kim loại là electron tự do; suất điện động đo bằng vôn.'),
+    tf('H', 'Trong một điện trường đều có cường độ 2000 V/m, hai điểm M, N nằm trên cùng một đường sức, MN = 5 cm, chiều từ M đến N cùng chiều đường sức.', ['Hiệu điện thế $U_{MN} = 100$ V.', 'Điện thế tại M thấp hơn điện thế tại N.', 'Công của lực điện khi điện tích $q = 2\\cdot 10^{-6}$ C dịch chuyển từ M đến N là $2\\cdot 10^{-4}$ J.', 'Khi một electron đi từ M đến N, thế năng điện của nó tăng.'], 'DSDD', '$U_{MN} = Ed = 100$ V $> 0$ nên $V_M > V_N$; $A = qU_{MN} = 2\\cdot 10^{-4}$ J; electron: $A = -eU_{MN} < 0$ nên thế năng tăng.'),
+    tf('V', 'Một nguồn điện có suất điện động 9 V, điện trở trong 1 Ω. Mạch ngoài gồm $R_1 = 3$ Ω mắc nối tiếp với đoạn mạch gồm $R_2 = 6$ Ω song song với $R_3 = 3$ Ω.', ['Điện trở mạch ngoài là 5 Ω.', 'Cường độ dòng điện qua nguồn là 1,5 A.', 'Hiệu điện thế giữa hai đầu $R_2$ là 4 V.', 'Công suất của nguồn điện là 13,5 W.'], 'DDSD', '$R_{23} = 2$ Ω, $R_N = 5$ Ω; $I = \\dfrac{9}{6} = 1{,}5$ A; $U_2 = U_{23} = 1{,}5\\cdot 2 = 3$ V; $P = \\mathscr{E}I = 13{,}5$ W.'),
+    tf('V', 'Một tụ điện có điện dung 10 μF được mắc vào nguồn có hiệu điện thế 12 V, sau đó ngắt khỏi nguồn.', ['Điện tích của tụ là $1{,}2\\cdot 10^{-4}$ C.', 'Năng lượng của tụ là $7{,}2\\cdot 10^{-4}$ J.', 'Sau khi ngắt khỏi nguồn, điện tích của tụ không đổi.', 'Nối tụ này song song với một tụ giống hệt chưa tích điện thì hiệu điện thế mỗi tụ vẫn là 12 V.'], 'DDDS', '$Q = CU = 1{,}2\\cdot 10^{-4}$ C; $W = \\dfrac{1}{2}CU^2 = 7{,}2\\cdot 10^{-4}$ J; điện tích chia đều cho 2 tụ: $U\' = \\dfrac{Q}{2C} = 6$ V.'),
+    sa('H', 'Đặt hiệu điện thế 12 V vào hai đầu một dây dẫn có điện trở 20 Ω. Cường độ dòng điện qua dây là bao nhiêu ampe?', '0.6', '$I = \\dfrac{U}{R} = \\dfrac{12}{20} = 0{,}6$ A.'),
+    sa('H', 'Hai điện tích điểm đặt cách nhau một khoảng r thì tương tác với nhau một lực 16 N. Nếu tăng khoảng cách lên 2 lần thì lực tương tác là bao nhiêu niutơn?', '4', '$F \\sim \\dfrac{1}{r^2}$: $F\' = \\dfrac{16}{4} = 4$ N.'),
+    sa('V', 'Một dây đồng dài 100 m, tiết diện 1 mm², điện trở suất $1{,}7\\cdot 10^{-8}$ Ω·m. Điện trở của dây là bao nhiêu ôm?', '1.7', '$R = \\rho\\dfrac{\\ell}{S} = 1{,}7\\cdot 10^{-8}\\cdot\\dfrac{100}{10^{-6}} = 1{,}7$ Ω.'),
+    sa('V', 'Một điện tích $q = 4\\cdot 10^{-8}$ C di chuyển giữa hai điểm có hiệu điện thế 50 V. Công của lực điện có độ lớn $x\\cdot 10^{-6}$ J. Giá trị của $x$ là bao nhiêu?', '2', '$A = qU = 4\\cdot 10^{-8}\\cdot 50 = 2\\cdot 10^{-6}$ J.'),
+    sa('V', 'Một nguồn điện có suất điện động 12 V, điện trở trong 1 Ω, mắc với điện trở ngoài 5 Ω. Hiệu suất của nguồn điện là bao nhiêu phần trăm? (Làm tròn kết quả đến hàng đơn vị.)', '83', '$H = \\dfrac{U}{\\mathscr{E}} = \\dfrac{R}{R + r} = \\dfrac{5}{6} \\approx 83\\%$.'),
+    sa('V', 'Một bóng đèn loại 220 V – 100 W được dùng đúng định mức, mỗi ngày 5 giờ. Giá điện là 2000 đồng/kW·h. Tiền điện phải trả trong 30 ngày là bao nhiêu nghìn đồng?', '30', '$A = 0{,}1\\cdot 5\\cdot 30 = 15$ kW·h; tiền $= 15\\cdot 2000 = 30\\,000$ đồng $= 30$ nghìn đồng.')
   ]);
 })();
 </script>
@@ -767,12 +1009,14 @@ const tx = s => esc(s).replace(/\n/g, '<br>');
 const L = ['A', 'B', 'C', 'D'], LT = ['a', 'b', 'c', 'd'];
 const PART = { mc: 'I', tf: 'II', sa: 'III' };
 const TYPE_NAME = { mc: 'Nhiều lựa chọn', tf: 'Đúng/Sai', sa: 'Trả lời ngắn' };
-const LV = { B: 'Biết', H: 'Hiểu' };
+const LV = { B: 'Biết', H: 'Hiểu', V: 'Vận dụng' };
 const fmt = n => n == null || n === '' ? '' : (Math.round(n * 100) / 100).toString().replace('.', ',');
 const r1 = n => (Math.round(n * 10 + 1e-9) / 10).toFixed(1).replace('.', ',');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 const today = () => { const d = new Date(); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+const fmtDT = ts => { if (!ts) return ''; const d = new Date(ts), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const dtVal = ts => { if (!ts) return ''; const d = new Date(ts), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 const sortQ = qs => qs.slice().sort((a, b) => 'mts'.indexOf(a.type[0]) - 'mts'.indexOf(b.type[0]));
 
 function loadScript(src) {
@@ -794,12 +1038,12 @@ function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
   clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 3500);
 }
-function dialog(html, buttons) {
+function dialog(html, buttons, collect) {
   return new Promise(res => {
     const m = $('#modal');
     m.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}<div class="row end">${buttons.map((b, i) => `<button class="${b.cls || ''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
     m.hidden = false; math(m);
-    m.onclick = e => { const b = e.target.closest('button[data-i]'); if (b) { m.hidden = true; m.innerHTML = ''; res(+b.dataset.i); } };
+    m.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const i = +b.dataset.i, v = collect && i ? collect(m) : undefined; m.hidden = true; m.innerHTML = ''; res(collect ? (i ? { i, val: v } : 0) : i); };
     m.querySelector('button[data-i]:last-child')?.focus();
   });
 }
@@ -823,7 +1067,7 @@ async function copy(text) {
 const wave = `<svg class="wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 Q37.5 0 75 60 T150 60 T225 60 T300 60 T375 60 T450 60 T525 60 T600 60" /><path class="w2" d="M0 60 Q75 110 150 60 T300 60 T450 60 T600 60" /></svg>`;
 
 /* ================= TRẠNG THÁI ================= */
-const S = { role: null, t: { pass: null, data: null, tab: 'phieu', cls: null, pid: 1, edit: null, stat: 'p' }, s: LS.get('ch11:stu') };
+const S = { role: null, t: { pass: null, data: null, tab: 'giao', cls: null, pid: 1, edit: null, stat: 'p' }, s: LS.get('ch11:stu') };
 
 function header() {
   const who = S.role === 't' ? 'Giáo viên' : S.role === 's' ? 'Học sinh' : '';
@@ -839,17 +1083,18 @@ function render(html) { app.innerHTML = header() + html + footer(); math(); }
 
 /* ================= TRANG ĐẦU ================= */
 function heroMap() {
-  const W = 640, H = 330, n = 10, x0 = 36, dx = (W - 72) / (n - 1);
-  const y = x => 165 - 62 * Math.cos(Math.PI * (x - x0) / dx);
+  const W = 640, H = 330, x0 = 70, dx = (W - 140) / 3;
+  const y = x => 165 - 70 * Math.cos(Math.PI * (x - x0) / dx);
   let d = ''; for (let x = 10; x <= W - 10; x += 3) d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y(x).toFixed(1);
-  const col = ['#ff6b1a', '#e8303f', '#ffd23f'];
-  const names = ['Mô tả sóng', 'Ngang – dọc', 'Tần số âm', 'Điện từ', 'Giao thoa', 'Sóng dừng', 'Bài tập', 'Tốc độ âm', 'Luyện tập', 'Trùm cuối'];
+  const col = ['#ff6b1a', '#e8303f', '#0b84e3', '#ffd23f'], R = ['I', 'II', 'III', 'IV'];
+  const names = ['Dao động', 'Sóng', 'Điện trường', 'Dòng điện'];
+  const rng = [1, 2, 4, 5].map(n => { const ids = CORE.PLAN.filter(x => x.chap === n).map(x => x.id); return `Phiếu ${ids[0]}–${ids[ids.length - 1]}`; });
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nodes = names.map((t, i) => { const x = x0 + i * dx, yy = y(x), last = i === n - 1, up = i % 2 === 0;
-    return `<g class="nd" style="--d:${i * 0.12}s"><circle cx="${x}" cy="${yy}" r="${last ? 27 : 21}" fill="${last ? '#ffd23f' : col[i % 2]}" stroke="#fff" stroke-width="4"/>
-      <text x="${x}" y="${yy + (last ? 7 : 6)}" class="nn"${last ? ' fill="#5a3a00"' : ''}>${last ? '★' : i + 1}</text>
-      <text x="${x}" y="${up ? yy - (last ? 36 : 30) : yy + 44}" class="nl">${t}</text></g>`; }).join('');
-  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bản đồ 10 màn ôn tập Chương II. Sóng">
+  const nodes = names.map((t, i) => { const x = x0 + i * dx, yy = y(x), last = i === 3, up = i % 2 === 0;
+    return `<g class="nd" style="--d:${i * 0.15}s"><circle cx="${x}" cy="${yy}" r="30" fill="${col[i]}" stroke="#fff" stroke-width="4"/>
+      <text x="${x}" y="${yy + 8}" class="nn"${last ? ' fill="#5a3a00"' : ''}>${R[i]}</text>
+      <text x="${x}" y="${up ? yy - 58 : yy + 54}" class="nl">${t}</text><text x="${x}" y="${up ? yy - 40 : yy + 72}" class="nl ns">${rng[i]}</text></g>`; }).join('');
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bản đồ ${CORE.N} màn ôn tập, 4 chương Vật lí 11">
     <path id="track" d="${d}" class="trk"/><path d="${d}" class="trk2"/>${nodes}
     ${motion ? `<circle r="9" fill="#fff" class="rider"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle>` : ''}</svg>`;
 }
@@ -871,11 +1116,11 @@ function home() {
   S.role = null;
   let hint = '';
   if (DEMO) { try { CORE.handle(localStore, { action: 'ping' }); } catch (e) {} const c = (localStore.get('classes') || [])[0]; if (c) hint = `<p class="note">Thử ngay: mã lớp <b>${esc(c.code)}</b>, mã HS <b>HS01</b>. Mật khẩu giáo viên thử: <b>1234</b>.</p>`; }
-  const fx = ['v = λf', 'λ = vT', 'f = 1/T', 'i = λD/a', 'I = E/(SΔt)', 'L = nλ/2', 'c = 3·10⁸ m/s'];
+  const fx = ['x = A cos(ωt + φ)', 'v = λf', 'F = k|q₁q₂|/r²', 'E = U/d', 'I = U/R', 'C = Q/U', 'i = λD/a'];
   render(`<section class="hero2">${heroBg()}<div class="fx" aria-hidden="true">${fx.map((f, i) => `<span style="--i:${i}">${f}</span>`).join('')}</div>
-    <div class="in"><div class="htxt"><span class="pill">${SCHOOL} · Vật lí 11 · Chương II. Sóng</span>
+    <div class="in"><div class="htxt"><span class="pill">${SCHOOL} · Vật lí 11 · Kết nối tri thức</span>
       <h1 class="lq">PHYSI-ZONE<b>11</b></h1>
-      <div class="chips"><span><b>10</b> màn</span><span><b>18</b> câu/màn</span><span><b>20</b> phút</span><span><b>10</b> điểm tối đa</span></div>
+      <div class="chips"><span><b>4</b> chương</span><span><b>${CORE.N}</b> màn</span><span><b>18</b> câu/màn</span><span><b>20</b> phút</span><span><b>10</b> điểm tối đa</span></div>
       <div class="row"><a class="btn go" href="#fS" data-act="goStu">Vào trận ngay</a><span class="gv">Giáo viên<b>${TEACHER}</b></span></div></div>
     <div class="mapbox">${heroMap()}</div></div></section>
   <section class="steps wrap"><div><b>1</b><span>Nhập <strong>mã lớp</strong> và <strong>mã học sinh</strong> thầy cô gửi</span></div>
@@ -895,6 +1140,22 @@ function home() {
   $('#fT').onsubmit = e => { e.preventDefault(); run(() => tLogin($('#tPass').value), e.submitter); };
 }
 
+/* ---------- Chương ---------- */
+const chOf = n => CORE.CHAPS.find(c => c.n === n) || {};
+const chName = n => chOf(n).name || '';
+const chTab = n => chOf(n).tab || '';
+const fmtOf = p => CORE.fmtOf(p);
+function chapBar(cur, act, badge) {
+  return `<nav class="chbar" aria-label="Chọn chương">${CORE.CHAPS.map(ch => { const b = badge ? badge(ch.n) : ''; return `<button class="${cur === ch.n ? 'on' : ''}${ch.fmt ? ' hk' : ''}" data-act="${act}" data-n="${ch.n}" aria-pressed="${cur === ch.n}"><b>${esc(ch.tab)}</b><span>${esc(ch.sub)}</span>${b ? `<small>${b}</small>` : ''}</button>`; }).join('')}</nav>`;
+}
+function optPhieu(sel) {
+  return CORE.CHAPS.map(ch => `<optgroup label="${esc(ch.name)}">${D().phieu.filter(p => p.chap === ch.n).map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>Phiếu ${p.id} – ${esc(p.lesson)}</option>`).join('')}</optgroup>`).join('');
+}
+const colsOf = c => D().phieu.filter(p => p.open && p.open[c.id]);
+const demoWarn = who => DEMO ? `<div class="card warnbox"><h3>Đang chạy bản thử: dữ liệu chỉ nằm trên máy này</h3><p>${who === 't'
+  ? 'Phiếu thầy cô giao lúc này chỉ lưu trong trình duyệt của máy đang dùng. Học sinh mở app trên điện thoại hoặc máy khác sẽ <b>không thấy phiếu</b>. Để giao phiếu thật cho lớp, cần nối Google Sheet một lần (khoảng 10 phút).'
+  : 'Em đang vào bản thử của app. Phiếu thầy cô giao trên máy khác sẽ không hiện ở đây cho đến khi thầy cô nối Google Sheet.'}</p>${who === 't' ? '<button class="pri" data-act="connect">Nối Google Sheet ngay</button>' : ''}</div>` : '';
+
 /* ================= HỌC SINH ================= */
 async function sLogin(cls, code) {
   const r = await api('s.login', { cls, code });
@@ -906,17 +1167,24 @@ function sHome() {
   const r = S.s.info, list = r.list;
   const assigned = list.filter(p => p.state !== 'hidden');
   const avg = assigned.length ? assigned.reduce((a, p) => a + (p.score || 0), 0) / assigned.length : null;
-  const badge = { open: ['Đang mở', 'ok'], makeup: ['Làm bù', 'warn'], closed: ['Đã đóng', 'off'], done: ['Đã nộp', 'done'] };
+  const badge = { open: ['Đang mở', 'ok'], makeup: ['Làm bù', 'warn'], closed: ['Đã đóng', 'off'], done: ['Đã nộp', 'done'], hidden: ['Chưa giao', 'off'] };
+  const live = n => list.filter(p => p.chap === n && (p.state === 'open' || p.state === 'makeup')).length;
+  if (!S.s.chap) S.s.chap = (CORE.CHAPS.find(c => live(c.n)) || CORE.CHAPS.find(c => assigned.some(p => p.chap === c.n)) || CORE.CHAPS[0]).n;
+  const cur = S.s.chap, shown = list.filter(p => p.chap === cur);
   render(`<section class="band"><div class="wrap"><h1>${esc(r.student.name)}</h1><p>Lớp ${esc(r.cls.name)} · Mã HS ${esc(r.student.code)}</p>
     <div class="kpis"><div><b>${assigned.filter(p => p.state === 'done').length}/${assigned.length}</b><span>phiếu đã làm</span></div>
     <div><b>${avg == null ? '–' : r1(avg)}</b><span>điểm trung bình</span></div></div></div></section>
-  <section class="wrap">${list.length ? '' : '<p class="empty">Chưa có phiếu nào được giao. Em quay lại sau nhé.</p>'}
-  <div class="grid">${list.map(p => `<article class="card ph">
-    <div class="row"><span class="tag">Tuần ${p.week} · Phiếu ${p.id}</span><span class="badge ${badge[p.state][1]}">${badge[p.state][0]}</span></div>
+  <section class="wrap">${assigned.length ? '' : demoWarn('s') + '<p class="empty">Thầy cô chưa giao phiếu nào cho lớp em. Em bấm “Tải lại danh sách” sau khi được giao nhé.</p>'}
+  ${chapBar(cur, 'sChap', n => live(n) ? live(n) + ' đang mở' : '')}
+  <h2 class="chh">${esc(chName(cur))}</h2>
+  <div class="grid">${shown.map(p => p.state === 'hidden' ? `<article class="card ph lock">
+    <div class="row"><span class="tag">Phiếu ${p.id}</span><span class="badge off">Chưa giao</span></div>
+    <h3>${esc(p.lesson)}</h3><p class="note">Thầy cô chưa giao phiếu này.</p></article>` : `<article class="card ph">
+    <div class="row"><span class="tag">Phiếu ${p.id}</span><span class="badge ${badge[p.state][1]}">${badge[p.state][0]}</span></div>
     <h3>${esc(p.lesson)}</h3>
-    ${p.state === 'done' ? `<p class="score">${fmt(p.score)}<small>/10</small></p>` : `<p class="note">${p.minutes} phút · 18 câu · nộp một lần</p>`}
+    ${p.state === 'done' ? `<p class="score">${fmt(p.score)}<small>/10</small></p>` : `<p class="note">${p.fmt === 'tn' ? '<b>Đề cấu trúc thi TN THPT</b><br>' : ''}${p.minutes} phút · ${fmtOf(p).total} câu · nộp một lần${p.due ? `<br>Hạn nộp: <b>${fmtDT(p.due)}</b>` : ''}</p>`}
     <div class="row">${p.state === 'done' ? `<button class="sec" data-act="sResult" data-id="${p.id}">Xem kết quả</button>` : p.state === 'open' || p.state === 'makeup' ? `<button class="pri" data-act="sStart" data-id="${p.id}">${p.startedAt ? 'Làm tiếp' : p.state === 'makeup' ? 'Làm bù' : 'Làm bài'}</button>` : ''}
-    <a class="btn ghost" href="${esc(p.book)}" target="_blank" rel="noopener">Mở sách lật</a></div></article>`).join('')}</div>
+    ${p.book ? `<a class="btn ghost" href="${esc(p.book)}" target="_blank" rel="noopener">Mở sách lật</a>` : ''}</div></article>`).join('')}</div>
     <p class="row"><button class="ghost" data-act="sRefresh">Tải lại danh sách</button></p></section>${sHonor(r)}`);
 }
 function sHonor(r) {
@@ -950,7 +1218,9 @@ async function sStart(pid) {
 function save() { const q = S.s.quiz; if (q) LS.set(q.key, { ids: q.ids, perm: q.perm, ans: q.ans, startedAt: q.startedAt }); }
 function quiz() {
   const q = S.s.quiz; let n = 0;
-  const head = { mc: 'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Mỗi câu chỉ chọn một phương án (0,5 điểm/câu).', tf: 'PHẦN II. Câu trắc nghiệm đúng sai. Với mỗi ý a), b), c), d), chọn Đúng hoặc Sai (0,25 điểm/ý).', sa: 'PHẦN III. Câu trắc nghiệm trả lời ngắn. Điền đáp số (0,5 điểm/câu).' };
+  const tn = q.phieu.fmt === 'tn';
+  const head = tn ? { mc: 'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Mỗi câu chỉ chọn một phương án (0,25 điểm/câu).', tf: 'PHẦN II. Câu trắc nghiệm đúng sai. Mỗi câu có 4 ý a), b), c), d); chọn Đúng hoặc Sai. Đúng 1 ý: 0,1 điểm; 2 ý: 0,25 điểm; 3 ý: 0,5 điểm; cả 4 ý: 1 điểm.', sa: 'PHẦN III. Câu trắc nghiệm trả lời ngắn. Điền đáp số (0,25 điểm/câu).' }
+    : { mc: 'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Mỗi câu chỉ chọn một phương án (0,5 điểm/câu).', tf: 'PHẦN II. Câu trắc nghiệm đúng sai. Với mỗi ý a), b), c), d), chọn Đúng hoặc Sai (0,25 điểm/ý).', sa: 'PHẦN III. Câu trắc nghiệm trả lời ngắn. Điền đáp số (0,5 điểm/câu).' };
   let last = '', body = '';
   q.ids.forEach(id => {
     const x = q.byId[id]; n++;
@@ -1022,6 +1292,8 @@ async function tLogin(pass) {
   S.t.pass = pass; S.t.data = d; S.role = 't';
   try { sessionStorage.setItem('ch11:tp', pass); } catch (e) {}
   if (!S.t.cls && d.classes[0]) S.t.cls = d.classes[0].id;
+  const fa = d.phieu.find(p => p.open && Object.keys(p.open).length) || d.phieu.find(p => p.approved) || d.phieu.find(p => (p.questions || []).length) || d.phieu[0];
+  if (!S.t.chap) S.t.chap = fa.chap; if (S.t.pid === 1 && !(d.phieu[0].open && Object.keys(d.phieu[0].open).length)) S.t.pid = fa.id;
   tView();
 }
 async function tReload() { S.t.data = await api('t.load', { pass: S.t.pass }); }
@@ -1032,9 +1304,10 @@ async function saveClasses() { await api('t.saveClasses', { pass: S.t.pass, clas
 
 function tView() {
   if (S.t.edit) return editor();
-  const tabs = [['phieu', 'Phiếu ôn tập'], ['lop', 'Lớp học'], ['tk', 'Thống kê'], ['vd', 'Vinh danh'], ['bc', 'Báo cáo'], ['cd', 'Cài đặt']];
+  if (S.t.rv) return render(`<section class="wrap">${reviewPage()}</section>`);
+  const tabs = [['giao', 'Phiếu đã giao'], ['phieu', 'Phiếu ôn tập'], ['lop', 'Lớp học'], ['tk', 'Thống kê'], ['vd', 'Vinh danh'], ['bc', 'Báo cáo'], ['cd', 'Cài đặt']];
   const nav = `<nav class="tabs scroll">${tabs.map(([k, n]) => `<button class="${S.t.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</nav>`;
-  const body = { phieu: tPhieu, lop: tLop, tk: tStat, vd: tHonor, bc: tReport, cd: tSettings }[S.t.tab]();
+  const body = { giao: tGiao, phieu: tPhieu, lop: tLop, tk: tStat, vd: tHonor, bc: tReport, cd: tSettings }[S.t.tab]();
   render(nav + `<section class="wrap">${body}</section>`);
 }
 
@@ -1087,16 +1360,37 @@ async function readSheet(file) {
 
 /* ---------- Phiếu ---------- */
 function tPhieu() {
-  const M = D().settings.matrix;
-  return `<p class="note">Mỗi phiếu: 10 câu nhiều lựa chọn (5 điểm) + 2 câu Đúng/Sai (2 điểm) + 6 câu trả lời ngắn (3 điểm). Ma trận: ${M.B} Biết – ${M.H} Hiểu.</p>
-  <div class="grid">${D().phieu.map(p => {
+  const M = D().settings.matrix, cur = S.t.chap || 1;
+  const nA = n => D().phieu.filter(p => p.chap === n && p.approved).length, nT = n => D().phieu.filter(p => p.chap === n).length;
+  const hk = chOf(cur).fmt === 'tn';
+  return demoWarn('t') + `<p class="note">${hk ? 'Đề theo cấu trúc thi tốt nghiệp THPT từ 2025, 50 phút: Phần I 18 câu nhiều lựa chọn (0,25 điểm/câu, 4,5 điểm); Phần II 4 câu Đúng/Sai (đúng 1 ý 0,1; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm; tổng 4 điểm); Phần III 6 câu trả lời ngắn (0,25 điểm/câu, 1,5 điểm). Mức độ: Biết – Hiểu – Vận dụng.' : `Mỗi phiếu ôn bài: 10 câu nhiều lựa chọn (5 điểm) + 2 câu Đúng/Sai (2 điểm) + 6 câu trả lời ngắn (3 điểm), 20 phút. Ma trận: ${M.B} Biết – ${M.H} Hiểu.`} Các phiếu đánh số liên tục từ 1 đến ${CORE.N} theo thứ tự SGK.</p>
+  ${chapBar(cur, 'tChap', n => `${nA(n)}/${nT(n)} đã duyệt`)}<h2 class="chh">${esc(chName(cur))}</h2>
+  <div class="grid">${D().phieu.filter(p => p.chap === cur).map(p => {
     const v = CORE.validate(p, M);
     const st = D().classes.map(c => p.open && p.open[c.id] ? `<span class="badge ${p.open[c.id] === 'open' ? 'ok' : 'off'}">${esc(c.name)}: ${p.open[c.id] === 'open' ? 'mở' : 'đóng'}</span>` : '').join('');
-    return `<article class="card ph"><div class="row"><span class="tag">Tuần ${p.week} · Phiếu ${p.id}</span>
-      <span class="badge ${p.approved ? 'done' : v.ok ? 'warn' : 'off'}">${p.approved ? 'Đã duyệt' : v.ok ? 'Chờ duyệt' : (p.questions || []).length + '/18 câu'}</span></div>
-      <h3>${esc(p.lesson)}</h3><div class="row wrapr">${st}</div>
-      <div class="row"><button class="pri" data-act="edit" data-id="${p.id}">Soạn / duyệt</button><a class="btn ghost" href="${esc(p.book)}" target="_blank" rel="noopener">Sách lật</a></div></article>`;
+    return `<article class="card ph"><div class="row"><span class="tag">Phiếu ${p.id}</span>
+      <span class="badge ${p.approved ? 'done' : v.ok ? 'warn' : 'off'}">${p.approved ? 'Đã duyệt' : v.ok ? 'Chờ duyệt' : (p.questions || []).length + '/' + fmtOf(p).total + ' câu'}</span></div>
+      <h3>${esc(p.lesson)}</h3><div class="row wrapr">${st || (p.approved ? '<span class="note">Chưa giao lớp nào</span>' : '')}</div>
+      <div class="row wrapr"><button class="${p.approved ? 'sec' : 'pri'}" data-act="edit" data-id="${p.id}">Soạn / duyệt</button>${p.approved ? `<button class="pri" data-act="asgDlg" data-id="${p.id}">Giao cho lớp</button>` : ''}</div></article>`;
   }).join('')}</div>`;
+}
+async function asgDlg(pid) {
+  const p = JSON.parse(JSON.stringify(D().phieu[pid - 1])); p.open = p.open || {}; p.assign = p.assign || {};
+  const i = await dialog(`<h3>Giao Phiếu ${p.id}: ${esc(p.lesson)}</h3><p class="note">Đánh dấu các lớp được làm phiếu này. Học sinh lớp đó sẽ thấy phiếu ngay khi vào app (hoặc bấm “Tải lại danh sách”).</p>
+    <table class="tbl asg"><thead><tr><th>Lớp</th><th>Giao</th><th>Hạn nộp (tuỳ chọn)</th></tr></thead><tbody>${D().classes.map(c => `<tr><td><b>${esc(c.name)}</b></td>
+    <td><input type="checkbox" data-ac="${c.id}" ${p.open[c.id] === 'open' ? 'checked' : ''} aria-label="Giao cho ${esc(c.name)}"></td>
+    <td><input type="datetime-local" data-ad="${c.id}" value="${dtVal((p.assign[c.id] || {}).due)}" aria-label="Hạn nộp ${esc(c.name)}"></td></tr>`).join('')}</tbody></table>
+    <p class="note">Bỏ đánh dấu: phiếu chuyển sang “Đã đóng” với lớp đó (bài đã nộp vẫn giữ).</p>`, [{ t: 'Huỷ', cls: 'ghost' }, { t: 'Giao phiếu', cls: 'pri' }], m => {
+    const out = {}; m.querySelectorAll('[data-ac]').forEach(x => { out[x.dataset.ac] = { on: x.checked, due: m.querySelector(`[data-ad="${x.dataset.ac}"]`).value }; }); return out; });
+  if (!i || !i.val) return;
+  let n = 0;
+  D().classes.forEach(c => {
+    const v = i.val[c.id], a = p.assign[c.id] = p.assign[c.id] || {};
+    if (v.on) { p.open[c.id] = 'open'; if (!a.at) a.at = Date.now(); a.due = v.due ? new Date(v.due).getTime() : null; n++; }
+    else if (p.open[c.id]) p.open[c.id] = 'closed';
+    else delete p.assign[c.id];
+  });
+  await saveAssign(p); toast(n ? `Đã giao Phiếu ${p.id} cho ${n} lớp.` : 'Đã cập nhật.'); tView();
 }
 function editor() {
   const p = S.t.edit, M = D().settings.matrix, v = CORE.validate(p, M);
@@ -1108,7 +1402,7 @@ function editor() {
     if (q.type === 'tf') f = `<div class="optsE">${q.statements.map((o, j) => `<label class="oe"><b>${LT[j]})</b><input data-q="${i}" data-f="st" data-j="${j}" value="${esc(o)}"><select data-q="${i}" data-f="tk" data-j="${j}"><option value="">?</option><option value="1" ${q.key[j] === true ? 'selected' : ''}>Đúng</option><option value="0" ${q.key[j] === false ? 'selected' : ''}>Sai</option></select></label>`).join('')}</div>`;
     if (q.type === 'sa') f = `<div class="two"><label>Đáp số<input data-q="${i}" data-f="key" value="${esc(String(q.key ?? '').replace('.', ','))}" inputmode="decimal"></label><label>Sai số cho phép (để trống: khớp theo số chữ số thập phân của đáp án)<input data-q="${i}" data-f="tol" value="${esc(q.tol ?? '')}" inputmode="decimal"></label></div>`;
     return `<article class="card qe"><div class="row"><b>Câu ${i + 1}</b><span class="tag">Phần ${PART[q.type]} · ${TYPE_NAME[q.type]}</span>
-      <select data-q="${i}" data-f="level" aria-label="Mức độ"><option value="">Mức độ?</option><option value="B" ${q.level === 'B' ? 'selected' : ''}>Biết</option><option value="H" ${q.level === 'H' ? 'selected' : ''}>Hiểu</option></select>
+      <select data-q="${i}" data-f="level" aria-label="Mức độ"><option value="">Mức độ?</option><option value="B" ${q.level === 'B' ? 'selected' : ''}>Biết</option><option value="H" ${q.level === 'H' ? 'selected' : ''}>Hiểu</option>${p.fmt === 'tn' || q.level === 'V' ? `<option value="V" ${q.level === 'V' ? 'selected' : ''}>Vận dụng</option>` : ''}</select>
       <span class="sp"></span><button class="ghost sm" data-act="qUp" data-i="${i}" aria-label="Lên">↑</button><button class="ghost sm" data-act="qDown" data-i="${i}" aria-label="Xuống">↓</button><button class="ghost sm danger" data-act="qDel" data-i="${i}">Xoá</button></div>
       <label>Nội dung (công thức viết trong dấu $…$, ví dụ $\\lambda = vT$)<textarea data-q="${i}" data-f="text" rows="2">${esc(q.text)}</textarea></label>
       <div class="pv">${tx(q.text)}</div>${f}
@@ -1117,22 +1411,24 @@ function editor() {
   render(`<section class="wrap"><p class="row"><button class="ghost" data-act="edBack">← Danh sách phiếu</button></p>
   <div class="card"><h2>Phiếu ${p.id}</h2><div class="two">
     <label>Bài học<input id="eLesson" value="${esc(p.lesson)}"></label>
-    <label>Tuần<input id="eWeek" type="number" min="1" max="20" value="${p.week}"></label>
+    <label>Chương<input value="${esc(chName(p.chap))}" disabled></label>
     <label>Link sách lật<input id="eBook" value="${esc(p.book)}"></label>
     <label>Thời gian (phút)<input id="eMin" type="number" min="5" max="90" value="${p.minutes}"></label></div></div>
   <div class="two">
-    <div class="card"><h3>Chế độ A – Claude đề xuất</h3>${BANK[p.id] ? `<p class="note">Bộ 18 câu đúng ma trận, có đáp án và giải thích. Nạp vào rồi duyệt, sửa từng câu bên dưới.</p><button class="sec" data-act="loadBank">Nạp ${BANK[p.id].length} câu đề xuất</button>` : `<p class="note">Phiếu này chưa có bộ đề xuất. Nhắn Claude trong dự án “soạn phiếu ${p.id}” để có bộ câu hỏi mới.</p>`}</div>
+    <div class="card"><h3>Chế độ A – Claude đề xuất</h3>${BANK[p.id] ? `<p class="note">Bộ ${BANK[p.id].length} câu đúng cấu trúc, có đáp án và giải thích. Nạp vào rồi duyệt, sửa từng câu bên dưới.</p><button class="sec" data-act="loadBank">Nạp ${BANK[p.id].length} câu đề xuất</button>` : `<p class="note">Phiếu này chưa có bộ đề xuất. Thầy cô tải file câu hỏi (Chế độ B) hoặc nhắn Claude “soạn phiếu ${p.id}” để có bộ câu hỏi mới.</p>`}</div>
     <div class="card"><h3>Chế độ B – Giáo viên tải lên</h3><p class="note">File Excel hoặc Word (bảng) theo mẫu: Câu hỏi | A | B | C | D | Đáp án | Mức độ | Bài | Loại | Giải thích.</p>
       <div class="row wrapr"><label class="btn sec">Chọn file<input type="file" id="qFile" accept=".xlsx,.xls,.csv,.docx" hidden></label><button class="ghost" data-act="qTemplate">Tải mẫu Excel</button></div></div></div>
-  <div class="card ${v.ok ? 'vok' : 'vbad'}"><h3>${v.ok ? 'Phiếu đủ 18 câu và đúng ma trận' : 'Phiếu chưa hợp lệ'}</h3>
-    <p class="row wrapr"><span>Phần I ${cnt('mc', 10)}</span><span>Phần II ${cnt('tf', 2)}</span><span>Phần III ${cnt('sa', 6)}</span>
-    <span>Biết <span class="${v.lv.B === M.B ? 'okc' : 'badc'}">${v.lv.B}/${M.B}</span></span><span>Hiểu <span class="${v.lv.H === M.H ? 'okc' : 'badc'}">${v.lv.H}/${M.H}</span></span></p>
+  <div class="card ${v.ok ? 'vok' : 'vbad'}"><h3>${v.ok ? (v.tn ? 'Đề đủ 28 câu đúng cấu trúc thi TN THPT' : 'Phiếu đủ 18 câu và đúng ma trận') : 'Phiếu chưa hợp lệ'}</h3>
+    <p class="row wrapr"><span>Phần I ${cnt('mc', v.need.mc)}</span><span>Phần II ${cnt('tf', v.need.tf)}</span><span>Phần III ${cnt('sa', v.need.sa)}</span>
+    ${v.tn ? `<span>Biết <b>${v.lv.B}</b></span><span>Hiểu <b>${v.lv.H}</b></span><span>Vận dụng <b>${v.lv.V}</b></span>` : `<span>Biết <span class="${v.lv.B === M.B ? 'okc' : 'badc'}">${v.lv.B}/${M.B}</span></span><span>Hiểu <span class="${v.lv.H === M.H ? 'okc' : 'badc'}">${v.lv.H}/${M.H}</span></span>`}</p>
     ${v.errs.length ? `<ul class="errs">${v.errs.slice(0, 8).map(e => `<li>${esc(e)}</li>`).join('')}${v.errs.length > 8 ? `<li>… và ${v.errs.length - 8} lỗi khác</li>` : ''}</ul>` : ''}
     ${nSub ? `<p class="note">Đã có ${nSub} bài nộp. Sửa đáp án sẽ không chấm lại các bài đã nộp.</p>` : ''}</div>
   ${qs}
   <div class="row wrapr"><button class="ghost" data-act="qAdd" data-t="mc">+ Câu nhiều lựa chọn</button><button class="ghost" data-act="qAdd" data-t="tf">+ Câu Đúng/Sai</button><button class="ghost" data-act="qAdd" data-t="sa">+ Câu trả lời ngắn</button></div>
   <div class="card"><h3>Giao phiếu cho lớp</h3>${p.approved ? '' : '<p class="note">Duyệt phiếu trước khi giao.</p>'}
-    ${D().classes.map(c => `<label class="row">${esc(c.name)}<select data-open="${c.id}" ${p.approved ? '' : 'disabled'}><option value="">Chưa giao</option><option value="open" ${p.open[c.id] === 'open' ? 'selected' : ''}>Đang mở</option><option value="closed" ${p.open[c.id] === 'closed' ? 'selected' : ''}>Đã đóng</option></select></label>`).join('')}</div>
+    <div class="scroll"><table class="tbl asg"><thead><tr><th>Lớp</th><th>Trạng thái</th><th>Ngày giao</th><th>Hạn nộp (để trống: không giới hạn)</th></tr></thead><tbody>
+    ${D().classes.map(c => { const a = (p.assign || {})[c.id] || {}; return `<tr><td><b>${esc(c.name)}</b></td><td><select data-open="${c.id}" ${p.approved ? '' : 'disabled'} aria-label="Trạng thái ${esc(c.name)}"><option value="">Chưa giao</option><option value="open" ${p.open[c.id] === 'open' ? 'selected' : ''}>Đang mở</option><option value="closed" ${p.open[c.id] === 'closed' ? 'selected' : ''}>Đã đóng</option></select></td>
+      <td>${a.at ? fmtDT(a.at) : '–'}</td><td><input type="datetime-local" data-due="${c.id}" value="${dtVal(a.due)}" ${p.open[c.id] ? '' : 'disabled'} aria-label="Hạn nộp ${esc(c.name)}"></td></tr>`; }).join('')}</tbody></table></div></div>
   <div class="stick row end"><button class="ghost" data-act="preview">Xem trước</button><button class="sec" data-act="edSave">Lưu nháp</button><button class="pri" data-act="edApprove" ${v.ok ? '' : 'disabled'}>${p.approved ? 'Lưu (đã duyệt)' : 'Duyệt và lưu'}</button></div></section>`);
 }
 function blankQ(t) {
@@ -1143,7 +1439,11 @@ function blankQ(t) {
 }
 function readEditorHead() {
   const p = S.t.edit; if (!$('#eLesson')) return;
-  p.lesson = $('#eLesson').value.trim(); p.week = +$('#eWeek').value || p.week; p.book = $('#eBook').value.trim(); p.minutes = +$('#eMin').value || 20;
+  p.lesson = $('#eLesson').value.trim(); p.book = $('#eBook').value.trim(); p.minutes = +$('#eMin').value || 20;
+}
+async function saveAssign(p) {
+  const r = await api('t.savePhieu', { pass: S.t.pass, phieu: Object.assign(JSON.parse(JSON.stringify(D().phieu[p.id - 1])), { open: p.open, assign: p.assign }) });
+  D().phieu[p.id - 1] = r.phieu; toast('Đã cập nhật giao phiếu.');
 }
 async function savePhieu(approve) {
   readEditorHead();
@@ -1170,7 +1470,7 @@ function rowsToQuestions(rows) {
     let type = /dung|sai|^ds|d\/s/.test(tp) ? 'tf' : /ngan|tln|so/.test(tp) ? 'sa' : /tn|lua chon|nhieu|mc/.test(tp) ? 'mc' : '';
     if (!type) type = /^[a-d]$/.test(kp) ? 'mc' : kp.replace(/[^ds]/g, '').length === 4 && !/\d/.test(kp) ? 'tf' : isFinite(CORE.parseNum(key)) ? 'sa' : 'mc';
     const q = blankQ(type); q.text = text; q.explain = g(r, 'explain');
-    q.level = /hieu|^h$|^th$/.test(lp) ? 'H' : /biet|^b$|^nb$/.test(lp) ? 'B' : '';
+    q.level = /van dung|^vd$|^v$/.test(lp) ? 'V' : /hieu|^h$|^th$/.test(lp) ? 'H' : /biet|^b$|^nb$/.test(lp) ? 'B' : '';
     if (type === 'mc') { q.options = opts; q.key = 'abcd'.indexOf(kp); if (q.key < 0) q.key = null; }
     if (type === 'tf') { q.statements = opts; const ks = kp.replace(/[^ds]/g, ''); q.key = [0, 1, 2, 3].map(j => ks[j] === 'd' ? true : ks[j] === 's' ? false : null); }
     if (type === 'sa') { const n = CORE.parseNum(key); q.key = isFinite(n) ? String(key).replace(',', '.').trim() : ''; const t = CORE.parseNum(g(r, 'tol')); if (isFinite(t)) q.tol = t; }
@@ -1192,7 +1492,7 @@ async function importQuestions(file) {
   if (!qs.length) throw new Error('Không đọc được câu hỏi nào.');
   const mode = S.t.edit.questions.length ? await dialog(`<p>Đọc được <b>${qs.length}</b> câu.${bad.length ? ` Cần xem lại dòng: ${bad.join(', ')}.` : ''}</p>`, [{ t: 'Huỷ', cls: 'ghost' }, { t: 'Thêm vào cuối', cls: 'sec' }, { t: 'Thay toàn bộ', cls: 'pri' }]) : 2;
   if (!mode) return;
-  S.t.edit.questions = sortQ(mode === 2 ? qs : S.t.edit.questions.concat(qs)); S.t.dirty = true;
+  S.t.edit.questions = sortQ(mode === 2 ? qs : S.t.edit.questions.concat(qs)); S.t.edit.source = 'B'; S.t.dirty = true;
   editor(); toast(`Đã nạp ${qs.length} câu. Nhớ bấm Lưu.`);
 }
 async function qTemplate() {
@@ -1203,7 +1503,7 @@ async function qTemplate() {
     ['Một sóng có tần số 5 Hz, tốc độ 2 m/s.', 'Chu kì của sóng là 0,2 s.', 'Bước sóng là 0,4 m.', 'Trong 1 s sóng truyền được 10 m.', 'Phần tử dây truyền đi theo sóng.', 'Đ,Đ,S,S', 'Hiểu', 'Bài 8', 'ĐS', 'T = 1/f; λ = v/f; s = vt.', ''],
     ['Sóng có chu kì 0,5 s. Tần số của sóng là bao nhiêu Hz?', '', '', '', '', '2', 'Biết', 'Bài 8', 'TLN', 'f = 1/T = 2 Hz.', '']];
   const guide = [['HƯỚNG DẪN'], ['Loại: TN = nhiều lựa chọn (đáp án A/B/C/D); ĐS = đúng sai (A–D là 4 ý a–d, đáp án dạng Đ,S,Đ,S); TLN = trả lời ngắn (đáp án là số, dùng dấu phẩy hoặc chấm).'],
-    ['Mức độ: Biết hoặc Hiểu.'], ['Mỗi phiếu: 10 câu TN + 2 câu ĐS + 6 câu TLN; đúng tỉ lệ Biết – Hiểu trong Cài đặt.'], ['Công thức viết trong dấu $…$, ví dụ $\\lambda = vT$.'], ['Sai số: để trống nếu muốn khớp theo số chữ số thập phân của đáp án.']];
+    ['Mức độ: Biết, Hiểu hoặc Vận dụng (Vận dụng dùng cho đề ôn tập học kì).'], ['Phiếu ôn bài: 10 câu TN + 2 câu ĐS + 6 câu TLN; đúng tỉ lệ Biết – Hiểu trong Cài đặt.'], ['Đề ôn tập học kì (cấu trúc thi TN THPT): 18 câu TN + 4 câu ĐS + 6 câu TLN.'], ['Công thức viết trong dấu $…$, ví dụ $\\lambda = vT$.'], ['Sai số: để trống nếu muốn khớp theo số chữ số thập phân của đáp án.']];
   const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = H.map((h, i) => ({ wch: i === 0 ? 50 : i < 5 ? 28 : 12 }));
   XLSX.utils.book_append_sheet(wb, ws, 'Cau hoi'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(guide), 'Huong dan');
   download('mau_cau_hoi_phieu.xlsx', new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]));
@@ -1216,15 +1516,74 @@ function preview() {
     ${x.type === 'sa' ? `<p>Đáp số: <b>${esc(String(x.key).replace('.', ','))}</b></p>` : ''}${x.explain ? `<p class="ex">${tx(x.explain)}</p>` : ''}</div>`).join('')}</div>`, [{ t: 'Đóng', cls: 'pri' }]);
 }
 
+/* ---------- Phiếu đã giao ---------- */
+const IC = {
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  box: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
+};
+function assigned() {
+  const out = [];
+  D().phieu.forEach(p => D().classes.forEach(c => {
+    if (!p.open || !p.open[c.id]) return;
+    const a = (p.assign || {})[c.id] || {}, subs = subsOf(c.id, p.id), sc = c.students.map(s => subs[CORE.norm(s.code)]).filter(x => x && x.submittedAt).map(x => x.score);
+    const expired = a.due && Date.now() > a.due;
+    out.push({ p, c, a, n: sc.length, tot: c.students.length, avg: sc.length ? sc.reduce((x, y) => x + y, 0) / sc.length : null, live: p.open[c.id] === 'open' && !expired });
+  }));
+  return out.sort((x, y) => (y.a.at || 0) - (x.a.at || 0) || x.p.id - y.p.id);
+}
+function tGiao() {
+  const all = assigned(), f = S.t.gcls, list = f ? all.filter(x => x.c.id === f) : all;
+  const chips = `<div class="row wrapr"><button class="chip${f ? '' : ' on'}" data-act="gFilter">Tất cả lớp <small>${all.length}</small></button>${D().classes.map(c => `<button class="chip${f === c.id ? ' on' : ''}" data-act="gFilter" data-id="${c.id}">${esc(c.name)} <small>${all.filter(x => x.c.id === c.id).length}</small></button>`).join('')}</div>`;
+  if (!all.length) return demoWarn('t') + chips + `<div class="card"><p class="empty">Chưa giao phiếu nào. Vào <b>Phiếu ôn tập</b>, chọn chương, duyệt phiếu rồi bấm <b>Giao cho lớp</b>.</p></div>`;
+  return demoWarn('t') + chips + `<div class="grid gg">${list.map(x => { const pct = x.tot ? Math.round(x.n / x.tot * 100) : 0; return `<article class="card gc">
+    <div class="gh"><span class="cl">${esc(x.c.name)} - VẬT LÍ <i>›</i></span><span class="badge ${x.live ? 'ok' : 'off'}">${x.live ? 'Đang mở' : 'Đã đóng'}</span></div>
+    <h3>Phiếu ${x.p.id}: ${esc(x.p.lesson)}</h3>
+    <div class="gch"><span>${IC.clock}${x.p.minutes} phút</span><span>${IC.box}${x.p.source === 'B' ? 'GV tải lên' : 'Claude đề xuất'}</span><span>${IC.list}${x.p.questions.length} câu · ${esc(chTab(x.p.chap))}</span></div>
+    <p>Ngày giao: <b>${x.a.at ? fmtDT(x.a.at) : '–'}</b></p><p>Hạn nộp: <b>${x.a.due ? fmtDT(x.a.due) : 'Không giới hạn'}</b></p>
+    <p>Đã nộp: <b class="big2">${x.n}/${x.tot}</b>${x.avg != null ? ` · ĐTB <b class="big2">${r1(x.avg)}</b>` : ''}</p>
+    <div class="tr" role="img" aria-label="Đã nộp ${pct}%"><i style="width:${pct}%"></i></div>
+    <div class="row"><button class="pri sm" data-act="gStat" data-c="${x.c.id}" data-p="${x.p.id}">Thống kê</button><button class="ghost sm" data-act="gView" data-c="${x.c.id}" data-p="${x.p.id}">Xem phiếu</button></div></article>`; }).join('')}</div>`;
+}
+function reviewPage() {
+  const p = D().phieu[S.t.rv - 1], c = cls(), subs = subsOf(c.id, p.id);
+  const done = c.students.map(s => subs[CORE.norm(s.code)]).filter(x => x && x.submittedAt), n = done.length, qs = sortQ(p.questions);
+  const pc = (k) => n ? Math.round(k / n * 100) : 0;
+  const body = qs.map((q, i) => {
+    const ds = done.map(x => x.detail[q.id]).filter(Boolean);
+    let st = '', inner = '';
+    if (q.type === 'mc') {
+      const cnt = [0, 1, 2, 3].map(j => ds.filter(d => d.a === j).length), blank = ds.filter(d => d.a == null).length;
+      inner = `<ol class="olist">${q.options.map((o, j) => `<li class="${q.key === j ? 'k' : ''}"><b>${L[j]}.</b> ${tx(o)}${n ? `<span class="dist"><i style="width:${pc(cnt[j])}%"></i><em>${cnt[j]} HS · ${pc(cnt[j])}%</em></span>` : ''}</li>`).join('')}</ol>${blank ? `<p class="note">Bỏ trống: ${blank} HS</p>` : ''}`;
+      st = n ? `Đúng ${pc(cnt[q.key])}%` : '';
+    } else if (q.type === 'tf') {
+      inner = `<ol class="olist">${q.statements.map((o, j) => { const ok = ds.filter(d => d.items && d.items[j]).length; return `<li><b>${LT[j]})</b> ${tx(o)} — <b>${q.key[j] ? 'Đúng' : 'Sai'}</b>${n ? `<span class="dist"><i style="width:${pc(ok)}%"></i><em>${pc(ok)}% chọn đúng</em></span>` : ''}</li>`; }).join('')}</ol>`;
+      st = n ? `Đúng trọn câu ${pc(ds.filter(d => d.n === 4).length)}%` : '';
+    } else {
+      const ok = ds.filter(d => d.ok).length, wrong = {};
+      ds.filter(d => !d.ok).forEach(d => { const v = d.a == null || d.a === '' ? '(bỏ trống)' : String(d.a); wrong[v] = (wrong[v] || 0) + 1; });
+      const top = Object.entries(wrong).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      inner = `<p>Đáp số: <b>${esc(String(q.key).replace('.', ','))}</b></p>${top.length ? `<p class="note">Đáp án sai hay gặp: ${top.map(([v, k]) => `${esc(v)} (${k} HS)`).join(', ')}</p>` : ''}`;
+      st = n ? `Đúng ${pc(ok)}%` : '';
+    }
+    return `<article class="q"><p class="qt"><b>Câu ${i + 1}.</b> ${tx(q.text)} <span class="tag">${LV[q.level] || '?'}</span>${st ? ` <span class="badge ${parseInt(st.match(/\d+/)) >= 50 ? 'ok' : 'warn'}">${st}</span>` : ''}</p>${inner}${q.explain ? `<p class="ex">${tx(q.explain)}</p>` : ''}</article>`;
+  }).join('');
+  return `<p class="row"><button class="ghost" data-act="rvBack">← Phiếu đã giao</button><span class="sp"></span><button class="sec sm" data-act="rvEdit">Sửa phiếu</button></p>
+  <div class="card"><p><span class="tag">${esc(chName(p.chap))} · Phiếu ${p.id} · ${p.approved ? 'Đã duyệt' : 'Chưa duyệt'}</span></p><h2>${esc(p.lesson)}</h2>
+    <div class="row wrapr"><label>Thống kê theo lớp<select id="rvC">${D().classes.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <p class="note">Đã nộp ${n}/${c.students.length}. Mỗi câu hiện đáp án, giải thích và lựa chọn của học sinh lớp ${esc(c.name)}.</p></div></div>
+  <section class="paper card">${body}</section>`;
+}
+
 /* ---------- Thống kê ---------- */
 function selCP(withAll) {
   return `<div class="row wrapr"><label>Lớp<select id="selC">${D().classes.map(c => `<option value="${c.id}" ${c.id === cls()?.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-  ${withAll ? `<label>Xem<select id="selP"><option value="all" ${S.t.stat === 'all' ? 'selected' : ''}>Tổng hợp 10 phiếu</option>${D().phieu.map(p => `<option value="${p.id}" ${S.t.stat !== 'all' && S.t.pid === p.id ? 'selected' : ''}>Phiếu ${p.id} – ${esc(p.lesson)}</option>`).join('')}</select></label>` : ''}</div>`;
+  ${withAll ? `<label>Xem<select id="selP"><option value="all" ${S.t.stat === 'all' ? 'selected' : ''}>Tổng hợp các phiếu đã giao</option>${optPhieu(S.t.stat !== 'all' ? S.t.pid : null)}</select></label>` : ''}</div>`;
 }
 function summary(c) {
   const assigned = D().phieu.filter(p => p.open && p.open[c.id]);
   return c.students.map(s => {
-    const k = CORE.norm(s.code), sc = {}, lv = { B: [0, 0], H: [0, 0] };
+    const k = CORE.norm(s.code), sc = {}, lv = { B: [0, 0], H: [0, 0], V: [0, 0] };
     D().phieu.forEach(p => {
       const sub = subsOf(c.id, p.id)[k];
       if (!(p.open && p.open[c.id])) { sc[p.id] = null; return; }
@@ -1242,9 +1601,9 @@ function tStat() {
   const c = cls(); if (!c) return '<p class="empty">Chưa có lớp.</p>';
   if (S.t.stat === 'all') {
     const rows = summary(c), missing = D().settings.missing;
-    return selCP(true) + `<div class="card"><h3>Tổng hợp 10 phiếu – lớp ${esc(c.name)}</h3><p class="note">ĐTB = trung bình các phiếu đã giao, làm tròn 1 chữ số thập phân. Phiếu chưa làm tính 0${missing === 'makeup' ? ' cho đến khi học sinh làm bù' : ''}. “–”: phiếu chưa giao.</p>
-    <div class="scroll"><table class="tbl num"><thead><tr><th>STT</th><th class="l">Họ và tên</th>${D().phieu.map(p => `<th>P${p.id}</th>`).join('')}<th>ĐTB</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td>${r.s.stt}</td><td class="l">${esc(r.s.name)}</td>${D().phieu.map(p => { const v = r.sc[p.id]; return `<td class="${v === 'x' ? 'miss' : ''}">${v === null ? '–' : v === 'x' ? 'chưa' : fmt(v)}</td>`; }).join('')}<td><b>${r.avg == null ? '' : r1(r.avg)}</b></td></tr>`).join('')}
+    return selCP(true) + `<div class="card"><h3>Tổng hợp các phiếu đã giao – lớp ${esc(c.name)}</h3><p class="note">ĐTB = trung bình các phiếu đã giao, làm tròn 1 chữ số thập phân. Phiếu chưa làm tính 0${missing === 'makeup' ? ' cho đến khi học sinh làm bù' : ''}. Bảng chỉ hiện các phiếu đã giao cho lớp.</p>
+    <div class="scroll"><table class="tbl num"><thead><tr><th>STT</th><th class="l">Họ và tên</th>${colsOf(c).map(p => `<th title="${esc(p.lesson)}">P${p.id}</th>`).join('')}<th>ĐTB</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.s.stt}</td><td class="l">${esc(r.s.name)}</td>${colsOf(c).map(p => { const v = r.sc[p.id]; return `<td class="${v === 'x' ? 'miss' : ''}">${v === null ? '–' : v === 'x' ? 'chưa' : fmt(v)}</td>`; }).join('')}<td><b>${r.avg == null ? '' : r1(r.avg)}</b></td></tr>`).join('')}
     </tbody></table></div></div>`;
   }
   const p = D().phieu[S.t.pid - 1], subs = subsOf(c.id, p.id), qs = p.questions;
@@ -1290,7 +1649,7 @@ function tHonor() {
   const c = cls(); if (!c) return '<p class="empty">Chưa có lớp.</p>';
   const sc = S.t.hscope ?? 'all', fv = fvOf(sc), h = honorList(c, sc), pub = (D().honors || {})[c.id] || [];
   return `<div class="row wrapr"><label>Lớp<select id="selC">${D().classes.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-    <label>Vinh danh theo<select id="selH"><option value="all">Cả học kì (10 phiếu)</option>${D().phieu.map(p => `<option value="${p.id}" ${sc === p.id ? 'selected' : ''}>Phiếu ${p.id} – ${esc(p.lesson)}</option>`).join('')}</select></label></div>
+    <label>Vinh danh theo<select id="selH"><option value="all">Cả học kì (các phiếu đã giao)</option>${optPhieu(sc)}</select></label></div>
   <div class="card honor"><h2>${esc(honorTitle(c, sc))}</h2>
     <p class="note">${sc === 'all' ? 'Xếp theo điểm trung bình các phiếu đã giao; bằng điểm thì xét số phiếu đạt 10.' : 'Xếp theo điểm phiếu; bằng điểm thì cùng hạng, ai làm nhanh hơn đứng trước.'}</p>
     ${h.rows.length ? podiumHtml(h.groups, fv) : '<p class="empty">Chưa có học sinh nộp bài.</p>'}
@@ -1323,7 +1682,7 @@ async function makePdf(html, filename, landscape) {
 function tReport() {
   const c = cls(); if (!c) return '<p class="empty">Chưa có lớp.</p>';
   const rows = summary(c);
-  return selCP(false) + `<div class="card"><h3>Bảng điểm cả lớp</h3><div class="row wrapr"><button class="pri" data-act="xls">Xuất Excel bảng điểm (10 phiếu + ĐTB)</button><button class="sec" data-act="pdfAll">Xuất PDF báo cáo cả lớp</button></div></div>
+  return selCP(false) + `<div class="card"><h3>Bảng điểm cả lớp</h3><div class="row wrapr"><button class="pri" data-act="xls">Xuất Excel bảng điểm (phiếu đã giao + ĐTB)</button><button class="sec" data-act="pdfAll">Xuất PDF báo cáo cả lớp</button></div></div>
   <div class="card"><h3>Báo cáo cá nhân gửi phụ huynh</h3><p class="note">Nhận xét được lưu khi rời ô nhập.</p>
   ${rows.map(r => `<div class="rp"><div class="row"><b>${r.s.stt}. ${esc(r.s.name)}</b><span class="tag">ĐTB ${r.avg == null ? '–' : r1(r.avg)}</span><span class="sp"></span><button class="ghost sm" data-act="pdf" data-code="${esc(r.s.code)}">PDF</button></div>
     <textarea rows="2" data-cmt="${esc(r.s.code)}" placeholder="Nhận xét ngắn của giáo viên">${esc((c.comments || {})[r.s.code] || '')}</textarea></div>`).join('') || '<p class="empty">Lớp chưa có học sinh.</p>'}</div>`;
@@ -1331,13 +1690,13 @@ function tReport() {
 async function exportXls() {
   await loadScript(LIB.xlsx);
   const c = cls(), rows = summary(c), st = D().settings;
-  const head = ['STT', 'Họ và tên', 'Mã HS', ...D().phieu.map(p => 'Phiếu ' + p.id), 'ĐTB'];
+  const head = ['STT', 'Họ và tên', 'Mã HS', ...colsOf(c).map(p => 'Phiếu ' + p.id), 'ĐTB'];
   const aoa = [[`BẢNG ĐIỂM ÔN TẬP VẬT LÍ 11 – LỚP ${c.name}`], [st.school ? 'Trường: ' + st.school : '', '', '', st.teacher ? 'Giáo viên: ' + st.teacher : ''], [], head,
-    ...rows.map(r => [r.s.stt, r.s.name, r.s.code, ...D().phieu.map(p => { const v = r.sc[p.id]; return v === null ? '' : v === 'x' ? 0 : v; }), r.avg == null ? '' : Math.round(r.avg * 10 + 1e-9) / 10]),
-    [], ['Ghi chú: ô trống là phiếu chưa giao; 0 là phiếu đã giao nhưng chưa làm. ĐTB làm tròn 1 chữ số thập phân.'],
-    [], ['Danh sách phiếu:'], ...D().phieu.map(p => ['Phiếu ' + p.id, p.lesson])];
+    ...rows.map(r => [r.s.stt, r.s.name, r.s.code, ...colsOf(c).map(p => { const v = r.sc[p.id]; return v === null ? '' : v === 'x' ? 0 : v; }), r.avg == null ? '' : Math.round(r.avg * 10 + 1e-9) / 10]),
+    [], ['Ghi chú: bảng gồm các phiếu đã giao cho lớp; 0 là phiếu đã giao nhưng chưa làm. ĐTB làm tròn 1 chữ số thập phân.'],
+    [], ['Danh sách phiếu:'], ...colsOf(c).map(p => ['Phiếu ' + p.id, p.lesson])];
   const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 10 }, ...D().phieu.map(() => ({ wch: 8 })), { wch: 7 }];
+  ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 10 }, ...colsOf(c).map(() => ({ wch: 8 })), { wch: 7 }];
   XLSX.utils.book_append_sheet(wb, ws, 'Bang diem');
   await download(`Bang_diem_${c.name}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]));
 }
@@ -1346,11 +1705,11 @@ function reportHtml(c, r) {
   const pct = a => a[1] ? ` (${Math.round(a[0] / a[1] * 100)}%)` : '';
   return `<div class="rep"><p class="rs">${esc(st.school || '')}</p><h1>BÁO CÁO KẾT QUẢ ÔN TẬP VẬT LÍ 11</h1><p class="rs">Ứng dụng PHYSI-ZONE 11 · Ngày ${today()}</p>
   <table><tr><td>Họ và tên học sinh</td><td><b>${esc(r.s.name)}</b></td></tr><tr><td>Lớp</td><td>${esc(c.name)}</td></tr><tr><td>Mã học sinh</td><td>${esc(r.s.code)}</td></tr></table>
-  <h2>Điểm 10 phiếu ôn tập</h2><table><tr><th>Phiếu</th><th>Bài học</th><th>Điểm</th></tr>
-  ${D().phieu.map(p => { const v = r.sc[p.id]; return `<tr><td>${p.id}</td><td>${esc(p.lesson)}</td><td>${v === null ? 'Chưa giao' : v === 'x' ? '0 (chưa làm)' : fmt(v)}</td></tr>`; }).join('')}
+  <h2>Điểm các phiếu ôn tập đã giao</h2><table><tr><th>Phiếu</th><th>Bài học</th><th>Điểm</th></tr>
+  ${(colsOf(c).length ? colsOf(c) : []).map(p => { const v = r.sc[p.id]; return `<tr><td>${p.id}</td><td>${esc(p.lesson)}</td><td>${v === null ? 'Chưa giao' : v === 'x' ? '0 (chưa làm)' : fmt(v)}</td></tr>`; }).join('')}
   <tr><td colspan="2"><b>Điểm trung bình (đánh giá thường xuyên)</b></td><td><b>${r.avg == null ? '–' : r1(r.avg)}</b></td></tr></table>
   <h2>Kết quả theo mức độ</h2><table><tr><th>Mức độ</th><th>Số câu/ý đúng</th><th>Số câu/ý sai</th></tr>
-  ${['B', 'H'].map(k => `<tr><td>${LV[k]}</td><td>${r.lv[k][0]}${pct(r.lv[k])}</td><td>${r.lv[k][1] - r.lv[k][0]}</td></tr>`).join('')}</table>
+  ${['B', 'H', 'V'].filter(k => r.lv[k][1]).map(k => `<tr><td>${LV[k]}</td><td>${r.lv[k][0]}${pct(r.lv[k])}</td><td>${r.lv[k][1] - r.lv[k][0]}</td></tr>`).join('')}</table>
   <p class="rs">Câu Đúng/Sai được tính theo từng ý a), b), c), d).</p>
   <h2>Nhận xét của giáo viên</h2><p class="cm">${tx(cm) || '&nbsp;'}</p>
   <div class="sig"><span>Phụ huynh học sinh</span><span>Giáo viên bộ môn<br><br><br>${esc(st.teacher || '')}</span></div></div>`;
@@ -1380,10 +1739,11 @@ function tSettings() {
 /* ================= SỰ KIỆN ================= */
 const acts = {
   home: () => { clearInterval(tick.h); S.role === 's' && S.s?.info ? sHome() : S.role === 't' ? (S.t.edit = null, tView()) : home(); },
-  logout: () => { clearInterval(tick.h); if (S.role === 't') { S.t = { pass: null, data: null, tab: 'phieu', cls: null, pid: 1, edit: null, stat: 'p' }; try { sessionStorage.removeItem('ch11:tp'); } catch (e) {} } else { LS.del('ch11:stu'); S.s = null; } home(); },
+  logout: () => { clearInterval(tick.h); if (S.role === 't') { S.t = { pass: null, data: null, tab: 'giao', cls: null, pid: 1, edit: null, stat: 'p' }; try { sessionStorage.removeItem('ch11:tp'); } catch (e) {} } else { LS.del('ch11:stu'); S.s = null; } home(); },
   sStart: b => run(() => sStart(+b.dataset.id), b),
   sResult: b => run(async () => result(+b.dataset.id, await api('s.result', { cls: S.s.cls, code: S.s.code, pid: +b.dataset.id })), b),
   sHome: () => sHome(),
+  sChap: b => { S.s.chap = +b.dataset.n; sHome(); },
   sRefresh: b => run(async () => { await refreshS(); sHome(); toast('Đã cập nhật.'); }, b),
   pick: b => { const q = S.s.quiz; q.ans[b.dataset.q] = +b.dataset.v; save(); b.parentNode.querySelectorAll('.opt').forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); prog(); },
   tf: b => { const q = S.s.quiz, id = b.dataset.q; const a = q.ans[id] = q.ans[id] || [null, null, null, null]; a[+b.dataset.i] = b.dataset.v === '1'; save(); b.parentNode.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); prog(); },
@@ -1407,11 +1767,13 @@ const acts = {
     const i = await dialog(`<p>Dán danh sách, mỗi dòng một học sinh: <b>Họ và tên</b> hoặc <b>STT, Họ và tên, Mã HS</b> (cách nhau bởi dấu tab hoặc dấu phẩy).</p><textarea id="pasteBox" rows="10"></textarea>`, [{ t: 'Huỷ', cls: 'ghost' }, { t: 'Thêm', cls: 'pri' }]);
     if (!i) return;
   }),
+  tChap: b => { S.t.chap = +b.dataset.n; tView(); },
+  asgDlg: b => run(() => asgDlg(+b.dataset.id), b),
   edit: b => { S.t.edit = JSON.parse(JSON.stringify(D().phieu[+b.dataset.id - 1])); S.t.edit.open = S.t.edit.open || {}; S.t.dirty = false; editor(); scrollTo(0, 0); },
   edBack: () => run(async () => { readEditorHead(); if (S.t.dirty && !await ask('Phiếu có thay đổi chưa lưu. Bỏ thay đổi?', 'Bỏ thay đổi')) return; S.t.edit = null; tView(); }),
   loadBank: () => run(async () => {
     if (S.t.edit.questions.length && !await ask('Thay toàn bộ câu hỏi hiện có bằng bộ đề xuất?', 'Thay')) return;
-    readEditorHead(); S.t.edit.questions = JSON.parse(JSON.stringify(BANK[S.t.edit.id])); S.t.dirty = true; editor(); toast('Đã nạp. Duyệt từng câu rồi bấm “Duyệt và lưu”.');
+    readEditorHead(); S.t.edit.questions = JSON.parse(JSON.stringify(BANK[S.t.edit.id])); S.t.edit.source = 'A'; S.t.dirty = true; editor(); toast('Đã nạp. Duyệt từng câu rồi bấm “Duyệt và lưu”.');
   }),
   qTemplate: b => run(qTemplate, b),
   qAdd: b => { readEditorHead(); S.t.edit.questions.push(blankQ(b.dataset.t)); S.t.edit.questions = sortQ(S.t.edit.questions); S.t.dirty = true; editor(); },
@@ -1433,6 +1795,11 @@ const acts = {
     const list = (h.stars.length ? h.stars : h.groups[0] || []).filter(r => !seen.has(r.code) && seen.add(r.code));
     await makePdf(list.map((r, i) => (i ? '<div class="html2pdf__page-break"></div>' : '') + certHtml(c, sc, r)).join(''), `Giay_khen_${c.name}_${sc === 'all' ? 'hoc_ki' : 'phieu_' + sc}.pdf`, true);
   }, b),
+  gFilter: b => { S.t.gcls = b.dataset.id || null; tView(); },
+  gStat: b => { S.t.cls = b.dataset.c; S.t.pid = +b.dataset.p; S.t.stat = 'p'; S.t.tab = 'tk'; tView(); scrollTo(0, 0); },
+  gView: b => { S.t.cls = b.dataset.c; S.t.rv = +b.dataset.p; tView(); scrollTo(0, 0); },
+  rvBack: () => { S.t.rv = null; tView(); },
+  rvEdit: () => { const id = S.t.rv; S.t.rv = null; S.t.edit = JSON.parse(JSON.stringify(D().phieu[id - 1])); S.t.edit.open = S.t.edit.open || {}; S.t.dirty = false; editor(); scrollTo(0, 0); },
   xls: b => run(exportXls, b),
   pdf: b => run(() => exportPdf([b.dataset.code]), b),
   pdfAll: b => run(() => exportPdf(cls().students.map(s => s.code)), b)
@@ -1478,9 +1845,15 @@ document.addEventListener('change', e => {
     return;
   }
   if (t.dataset.open) return run(async () => {
-    readEditorHead(); const p = S.t.edit; if (t.value) p.open[t.dataset.open] = t.value; else delete p.open[t.dataset.open];
-    const r = await api('t.savePhieu', { pass: S.t.pass, phieu: Object.assign(JSON.parse(JSON.stringify(D().phieu[p.id - 1])), { open: p.open }) });
-    D().phieu[p.id - 1] = r.phieu; toast('Đã cập nhật trạng thái giao phiếu.');
+    readEditorHead(); const p = S.t.edit, cid = t.dataset.open; p.assign = p.assign || {};
+    if (t.value) { p.open[cid] = t.value; p.assign[cid] = p.assign[cid] || {}; if (!p.assign[cid].at) p.assign[cid].at = Date.now(); }
+    else { delete p.open[cid]; delete p.assign[cid]; }
+    await saveAssign(p); editor();
+  });
+  if (t.dataset.due) return run(async () => {
+    const p = S.t.edit, cid = t.dataset.due; p.assign = p.assign || {}; p.assign[cid] = p.assign[cid] || { at: Date.now() };
+    p.assign[cid].due = t.value ? new Date(t.value).getTime() : null;
+    await saveAssign(p); editor();
   });
   if (t.id === 'cName' || t.id === 'cCode') return run(async () => {
     const c = cls(), v = t.value.trim(); if (!v) return tView();
@@ -1490,6 +1863,7 @@ document.addEventListener('change', e => {
   if (t.id === 'stFile' && t.files[0]) return run(async () => { const n = addStudents(cls(), rowsToStudents(await readSheet(t.files[0]))); await saveClasses(); toast(`Đã thêm ${n} học sinh.`); tView(); });
   if (t.id === 'qFile' && t.files[0]) return run(() => importQuestions(t.files[0]));
   if (t.id === 'selC') { S.t.cls = t.value; tView(); }
+  if (t.id === 'rvC') { S.t.cls = t.value; tView(); }
   if (t.id === 'selH') { S.t.hscope = t.value === 'all' ? 'all' : +t.value; tView(); }
   if (t.id === 'selP') { if (t.value === 'all') S.t.stat = 'all'; else { S.t.stat = 'p'; S.t.pid = +t.value; } tView(); }
   if (t.dataset.cmt != null) return run(async () => { const c = cls(); c.comments = c.comments || {}; c.comments[t.dataset.cmt] = t.value.trim(); await saveClasses(); });
