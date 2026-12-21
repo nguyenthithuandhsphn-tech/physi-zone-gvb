@@ -91,6 +91,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--mut)}label
 .chbar button.on{background:linear-gradient(135deg,var(--acc),var(--red));border-color:transparent}.chbar button.on b,.chbar button.on span{color:#fff}.chbar button.on small{background:#fff;color:var(--red)}
 @media(max-width:900px){.chbar{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.chbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chbar button.hk{background:#fff6dc;border-color:#ffcf5a}.chbar button.hk b{color:#b35c00}.chbar button.hk.on{background:linear-gradient(135deg,#ffb81c,#ff6b1a)}
+.selbar{margin:8px 0}#delSel:not(:disabled){background:var(--red);color:#fff}#delSel:disabled{opacity:.55}.selbar input{width:20px;height:20px}[data-sel]{width:20px;height:20px}
 .chh{margin:14px 0 6px;color:var(--red)}
 .ph.lock{opacity:.62;border-style:dashed}
 .warnbox{background:#fff0e0;border:2px solid #ffb46b;color:#5a2600}.warnbox h3{color:#c23a00;margin-top:0}
@@ -166,7 +167,7 @@ code{overflow-wrap:anywhere;background:var(--sea);padding:1px 6px;border-radius:
 <script>
 /* ĐỊA CHỈ MÁY CHỦ: dán đường dẫn Web App của Google Apps Script vào giữa hai dấu nháy.
    Để trống = chế độ thử (dữ liệu chỉ lưu trên trình duyệt đang dùng). */
-window.BACKEND_URL = 'https://script.google.com/macros/s/AKfycbzHHidyXkO6NQXanyV-aLId2ztjPjRyXQ-SvvMdqiCZoCdi75EP4K8u_etXTjryfB9tFQ/exec';
+window.BACKEND_URL = '';
 </script>
 <script type="text/plain" id="srcGs">/* =====================================================================
    PHYSI-ZONE 11 – Máy chủ dữ liệu (Google Apps Script gắn với Google Sheet)
@@ -1337,8 +1338,9 @@ function tLop() {
     <div class="row wrapr"><label class="btn sec">Tải file Excel<input type="file" id="stFile" accept=".xlsx,.xls,.csv" hidden></label>
     <button class="ghost" data-act="stTemplate">Tải file mẫu</button><button class="ghost" data-act="stPaste">Dán danh sách</button></div>
     <form class="row add" id="fAdd"><input id="aName" placeholder="Họ và tên" required><input id="aCode" placeholder="Mã HS (để trống: tự tạo)"><button class="pri">Thêm</button></form>
-    <table class="tbl stack"><thead><tr><th>STT</th><th>Họ và tên</th><th>Mã HS</th><th></th></tr></thead><tbody>
-    ${c.students.map((s, i) => `<tr><td>${s.stt}</td><td>${esc(s.name)}</td><td><code>${esc(s.code)}</code></td><td><button class="ghost sm danger" data-act="delSt" data-i="${i}">Xoá</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Chưa có học sinh.</td></tr>'}
+    ${c.students.length ? `<div class="row wrapr selbar"><label class="row"><input type="checkbox" id="selAll"> Chọn tất cả</label><button class="danger sm" data-act="delSel" id="delSel" disabled>Xoá học sinh đã chọn</button></div>` : ''}
+    <table class="tbl stack"><thead><tr><th></th><th>STT</th><th>Họ và tên</th><th>Mã HS</th><th></th></tr></thead><tbody>
+    ${c.students.map((s, i) => `<tr><td><input type="checkbox" data-sel="${i}" aria-label="Chọn ${esc(s.name)}"></td><td>${s.stt}</td><td>${esc(s.name)}</td><td><code>${esc(s.code)}</code></td><td><button class="ghost sm danger" data-act="delSt" data-i="${i}">Xoá</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Chưa có học sinh.</td></tr>'}
     </tbody></table></div>`;
 }
 function addStudents(c, rows) {
@@ -1792,6 +1794,13 @@ const acts = {
       <p>Cách vào: mở đường vào, nhập <b>Mã lớp</b> và <b>Mã HS</b> của em, bấm “Bắt đầu”.</p>
       <table><tr><th>STT</th><th>Họ và tên</th><th>Mã HS</th></tr>${c.students.map(s => `<tr><td>${s.stt}</td><td>${esc(s.name)}</td><td><b>${esc(s.code)}</b></td></tr>`).join('')}</table></div>`, `Ma_dang_nhap_${c.name}.pdf`);
   }, b),
+  delSel: b => run(async () => {
+    const c = cls(), idx = [...document.querySelectorAll('[data-sel]:checked')].map(x => +x.dataset.sel); if (!idx.length) return;
+    const names = idx.slice(0, 5).map(i => esc(c.students[i].name)).join(', ') + (idx.length > 5 ? ` và ${idx.length - 5} học sinh khác` : '');
+    if (!await ask(`Xoá <b>${idx.length}</b> học sinh khỏi lớp ${esc(c.name)}: ${names}?<br><small>Bài đã nộp của các em vẫn lưu trên máy chủ nhưng không hiện trong thống kê.</small>`, 'Xoá')) return;
+    const set = new Set(idx); c.students = c.students.filter((s, i) => !set.has(i)); c.students.forEach((x, i) => x.stt = i + 1);
+    await saveClasses(); toast(`Đã xoá ${idx.length} học sinh.`); tView();
+  }, b),
   delSt: b => run(async () => { const c = cls(), s = c.students[+b.dataset.i]; if (!await ask(`Xoá học sinh <b>${esc(s.name)}</b>?`, 'Xoá')) return; c.students.splice(+b.dataset.i, 1); c.students.forEach((x, i) => x.stt = i + 1); await saveClasses(); tView(); }),
   stTemplate: () => run(async () => { await loadScript(LIB.xlsx); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['STT', 'Họ và tên', 'Mã HS'], [1, 'Nguyễn Văn An', 'HS01'], [2, 'Trần Thị Bình', 'HS02']]), 'Danh sach'); download('mau_danh_sach_hoc_sinh.xlsx', new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })])); }),
   stPaste: () => run(async () => {
@@ -1875,7 +1884,14 @@ document.addEventListener('input', e => {
   }
   if (S.t.edit && /^e(Lesson|Week|Book|Min)$/.test(t.id)) S.t.dirty = true;
 });
+function selCount() {
+  const all = [...document.querySelectorAll('[data-sel]')], n = all.filter(x => x.checked).length, b = $('#delSel'), sa = $('#selAll');
+  if (b) { b.disabled = !n; b.textContent = n ? `Xoá ${n} học sinh đã chọn` : 'Xoá học sinh đã chọn'; }
+  if (sa) { sa.checked = n > 0 && n === all.length; sa.indeterminate = n > 0 && n < all.length; }
+}
 document.addEventListener('change', e => {
+  if (e.target.id === 'selAll') { document.querySelectorAll('[data-sel]').forEach(x => x.checked = e.target.checked); return selCount(); }
+  if (e.target.dataset && e.target.dataset.sel !== undefined) return selCount();
   const t = e.target;
   if (S.t.edit && t.dataset.f) {
     const q = S.t.edit.questions[+t.dataset.q], f = t.dataset.f; S.t.dirty = true;
