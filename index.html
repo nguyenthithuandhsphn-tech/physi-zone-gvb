@@ -491,6 +491,16 @@ var CORE = (function () {
         st.keys('sub:').forEach(function (k) { out.subs[k] = st.get(k); });
         out.honors = {}; st.keys('honor:').forEach(function (k) { out.honors[k.slice(6)] = st.get(k); });
         return out;
+      case 't.importAll':
+        if (req.classes) st.set('classes', req.classes);
+        if (req.settings) { ['matrix', 'missing', 'showKey', 'honorP', 'honorT', 'teacher', 'school'].forEach(function (k) { if (req.settings[k] !== undefined) settings[k] = req.settings[k]; }); st.set('settings', settings); }
+        (req.phieu || []).forEach(function (x) {
+          if (!x || !(x.id >= 1 && x.id <= N)) return;
+          x.chap = PLAN[x.id - 1].chap; x.fmt = PLAN[x.id - 1].fmt;
+          if (x.approved && !validate(x, settings.matrix).ok) x.approved = false;
+          st.set('phieu:' + x.id, x);
+        });
+        return { ok: true };
       case 't.saveClasses':
         st.set('classes', req.classes); return { ok: true };
       case 't.savePhieu':
@@ -1152,10 +1162,12 @@ function optPhieu(sel) {
   return CORE.CHAPS.map(ch => `<optgroup label="${esc(ch.name)}">${D().phieu.filter(p => p.chap === ch.n).map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>Phiếu ${p.id} – ${esc(p.lesson)}</option>`).join('')}</optgroup>`).join('');
 }
 const colsOf = c => D().phieu.filter(p => p.open && p.open[c.id]);
+const onGh = /github\.io$/i.test(location.hostname);
 const demoWarn = who => DEMO ? `<div class="card warnbox"><h3>Đang chạy bản thử: dữ liệu chỉ nằm trên máy này</h3><p>${who === 't'
-  ? 'Phiếu thầy cô giao lúc này chỉ lưu trong trình duyệt của máy đang dùng. Học sinh mở app trên điện thoại hoặc máy khác sẽ <b>không thấy phiếu</b>. Để giao phiếu thật cho lớp, cần nối Google Sheet một lần (khoảng 10 phút).'
+  ? 'Phiếu thầy cô giao lúc này chỉ lưu trong trình duyệt của máy đang dùng. Học sinh mở app trên điện thoại hoặc máy khác sẽ <b>không thấy phiếu</b>.</p><p><b>Đã nối Google Sheet mà vẫn thấy dòng này?</b> Nghĩa là file index.html đang mở <b>chưa có địa chỉ máy chủ</b> (dòng <code>BACKEND_URL</code> còn trống). ' + (onGh ? 'Thầy cô cần tải <b>file index.html mới</b> (bước 5 của trợ lý) lên GitHub thay file cũ, đợi 1–2 phút rồi tải lại trang bằng <b>Ctrl + F5</b>.' : 'Trang đang mở không phải trang GitHub của thầy cô; bản xem trước luôn chạy chế độ thử. Hãy mở địa chỉ <b>…github.io</b> sau khi đã tải index.html mới lên GitHub.')
   : 'Em đang vào bản thử của app. Phiếu thầy cô giao trên máy khác sẽ không hiện ở đây cho đến khi thầy cô nối Google Sheet.'}</p>${who === 't' ? '<button class="pri" data-act="connect">Nối Google Sheet ngay</button>' : ''}</div>` : '';
 
+const appLink = () => location.href.split('#')[0].split('?')[0];
 /* ================= HỌC SINH ================= */
 async function sLogin(cls, code) {
   const r = await api('s.login', { cls, code });
@@ -1320,7 +1332,7 @@ function tLop() {
   <div class="card"><div class="two">
     <label>Tên lớp<input id="cName" value="${esc(c.name)}"></label>
     <label>Mã lớp (học sinh dùng để vào)<span class="row"><input id="cCode" value="${esc(c.code)}"><button class="ghost" data-act="newCode">Mã mới</button></span></label></div>
-    <div class="row"><button class="ghost" data-act="copyGuide">Sao chép hướng dẫn gửi lớp</button><button class="ghost danger" data-act="delCls">Xoá lớp</button></div></div>
+    <div class="row"><button class="ghost" data-act="copyGuide">Sao chép danh sách (dán Zalo)</button><button class="ghost" data-act="listXls">Excel danh sách mã</button><button class="ghost" data-act="listPdf">PDF danh sách mã</button><button class="ghost danger" data-act="delCls">Xoá lớp</button></div></div>
   <div class="card"><h3>Danh sách học sinh (${c.students.length})</h3>
     <div class="row wrapr"><label class="btn sec">Tải file Excel<input type="file" id="stFile" accept=".xlsx,.xls,.csv" hidden></label>
     <button class="ghost" data-act="stTemplate">Tải file mẫu</button><button class="ghost" data-act="stPaste">Dán danh sách</button></div>
@@ -1452,7 +1464,12 @@ async function savePhieu(approve) {
   if (p.approved && !CORE.validate(p, D().settings.matrix).ok) p.approved = false;
   const r = await api('t.savePhieu', { pass: S.t.pass, phieu: p });
   D().phieu[p.id - 1] = r.phieu; S.t.edit = JSON.parse(JSON.stringify(r.phieu)); S.t.dirty = false;
-  toast(r.phieu.approved ? 'Đã duyệt và lưu phiếu.' : 'Đã lưu nháp.'); editor();
+  if (approve && r.phieu.approved) {
+    S.t.edit = null; S.t.tab = 'phieu'; S.t.chap = r.phieu.chap; tView(); scrollTo(0, 0);
+    const n = Object.values(r.phieu.open || {}).filter(x => x === 'open').length;
+    return toast(n ? `Đã duyệt và lưu Phiếu ${r.phieu.id}.` : `Đã duyệt Phiếu ${r.phieu.id}. Bấm “Giao cho lớp” để học sinh thấy phiếu.`);
+  }
+  toast(r.phieu.approved ? 'Đã lưu phiếu.' : 'Đã lưu nháp.'); editor();
 }
 /* Đọc câu hỏi từ bảng (Excel/Word) */
 function rowsToQuestions(rows) {
@@ -1731,6 +1748,7 @@ function tSettings() {
     <h3>Thông tin in trên báo cáo</h3><div class="two"><label>Tên giáo viên<input id="sTeacher" value="${esc(s.teacher || '')}"></label><label>Trường<input id="sSchool" value="${esc(s.school || '')}"></label></div>
     <label>Đổi mật khẩu giáo viên (để trống nếu giữ nguyên)<input id="sPass" type="password" autocomplete="new-password"></label>
     <p class="row end"><button class="pri">Lưu cài đặt</button></p></form>
+  ${!DEMO && LS.get('ch11:db:classes') ? `<div class="card warnbox"><h3>Chép dữ liệu bản thử lên Google Sheet</h3><p>Máy này còn dữ liệu thầy cô đã nhập ở chế độ thử (danh sách lớp, mã lớp, phiếu đã soạn và duyệt, lịch giao). Bấm nút dưới để chép tất cả lên Google Sheet, học sinh sẽ dùng được ngay. Học sinh thử “(HS thử)” và bài làm thử không được chép.</p><button class="pri" data-act="importDemo">Chép lên Google Sheet</button></div>` : ''}
   <div class="card"><h3>Nối Google Sheet</h3><p class="note">Trợ lý 5 bước giúp tạo máy chủ dữ liệu và file index.html đã gắn sẵn máy chủ để tải lên GitHub.</p><button class="pri" data-act="connect">Mở trợ lý nối Google Sheet</button></div>
   <form class="card" id="fApi"><h3>Máy chủ dữ liệu (Google Apps Script)</h3><p class="note">${DEMO ? 'Đang ở chế độ thử.' : 'Đang dùng: ' + esc(API_URL)}<br>Để cả lớp dùng chung, dán đường dẫn Web App vào dòng <code>BACKEND_URL</code> trong file index.html. Ô dưới chỉ đổi máy chủ trên thiết bị này để thử.</p>
     <label>Địa chỉ Web App<input id="apiUrl" value="${esc(LS.get('ch11:api') || '')}" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="row end"><button class="sec">Dùng trên thiết bị này</button></p></form>`;
@@ -1760,7 +1778,20 @@ const acts = {
   addCls: () => run(async () => { const c = { id: CORE.code(6), name: '11A' + (D().classes.length + 1), code: '', students: [], comments: {} }; c.code = c.name + '-' + CORE.code(3); D().classes.push(c); S.t.cls = c.id; await saveClasses(); tView(); }),
   newCode: () => { $('#cCode').value = cls().name.replace(/\s/g, '') + '-' + CORE.code(3); $('#cCode').dispatchEvent(new Event('change', { bubbles: true })); },
   delCls: () => run(async () => { const c = cls(); if (!await ask(`Xoá lớp <b>${esc(c.name)}</b> và danh sách học sinh? Bài làm đã nộp vẫn được giữ trong dữ liệu.`, 'Xoá lớp')) return; D().classes = D().classes.filter(x => x !== c); S.t.cls = D().classes[0]?.id; await saveClasses(); tView(); }),
-  copyGuide: () => { const c = cls(); copy(`Lớp ${c.name} ôn tập Vật lí 11 trên PHYSI-ZONE 11\nĐường vào: ${location.href.split('#')[0]}\nMã lớp: ${c.code}\nMã học sinh: xem danh sách giáo viên gửi.\nMỗi phiếu làm trong 20 phút, chỉ nộp một lần.`); },
+  copyGuide: () => { const c = cls(); copy(`PHYSI-ZONE 11 – Ôn tập Vật lí 11 – Lớp ${c.name}\nĐường vào: ${appLink()}\nMã lớp: ${c.code}\nCách vào: mở đường vào, nhập Mã lớp và Mã HS của em, bấm “Bắt đầu”.\n\nSTT. Họ và tên – Mã HS\n${c.students.map(s => `${s.stt}. ${s.name} – ${s.code}`).join('\n')}`); },
+  listXls: b => run(async () => {
+    const c = cls(); await loadScript(LIB.xlsx);
+    const aoa = [[`DANH SÁCH MÃ ĐĂNG NHẬP PHYSI-ZONE 11 – LỚP ${c.name}`], ['Đường vào: ' + appLink()], ['Mã lớp: ' + c.code], [], ['STT', 'Họ và tên', 'Mã HS'], ...c.students.map(s => [s.stt, s.name, s.code]), [], ['Cách vào: mở đường vào, nhập Mã lớp và Mã HS, bấm “Bắt đầu”.']];
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 6 }, { wch: 32 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Danh sach ma'); await download(`Ma_dang_nhap_${c.name}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]));
+  }, b),
+  listPdf: b => run(async () => {
+    const c = cls(), st = D().settings;
+    await makePdf(`<div class="rep"><p class="rs">${esc(st.school || '')}</p><h1>DANH SÁCH MÃ ĐĂNG NHẬP PHYSI-ZONE 11</h1><p class="rs">Lớp ${esc(c.name)} · Giáo viên ${esc(st.teacher || '')}</p>
+      <table><tr><td>Đường vào</td><td><b>${esc(appLink())}</b></td></tr><tr><td>Mã lớp</td><td><b style="font-size:20px">${esc(c.code)}</b></td></tr></table>
+      <p>Cách vào: mở đường vào, nhập <b>Mã lớp</b> và <b>Mã HS</b> của em, bấm “Bắt đầu”.</p>
+      <table><tr><th>STT</th><th>Họ và tên</th><th>Mã HS</th></tr>${c.students.map(s => `<tr><td>${s.stt}</td><td>${esc(s.name)}</td><td><b>${esc(s.code)}</b></td></tr>`).join('')}</table></div>`, `Ma_dang_nhap_${c.name}.pdf`);
+  }, b),
   delSt: b => run(async () => { const c = cls(), s = c.students[+b.dataset.i]; if (!await ask(`Xoá học sinh <b>${esc(s.name)}</b>?`, 'Xoá')) return; c.students.splice(+b.dataset.i, 1); c.students.forEach((x, i) => x.stt = i + 1); await saveClasses(); tView(); }),
   stTemplate: () => run(async () => { await loadScript(LIB.xlsx); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['STT', 'Họ và tên', 'Mã HS'], [1, 'Nguyễn Văn An', 'HS01'], [2, 'Trần Thị Bình', 'HS02']]), 'Danh sach'); download('mau_danh_sach_hoc_sinh.xlsx', new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })])); }),
   stPaste: () => run(async () => {
@@ -1800,6 +1831,15 @@ const acts = {
   gView: b => { S.t.cls = b.dataset.c; S.t.rv = +b.dataset.p; tView(); scrollTo(0, 0); },
   rvBack: () => { S.t.rv = null; tView(); },
   rvEdit: () => { const id = S.t.rv; S.t.rv = null; S.t.edit = JSON.parse(JSON.stringify(D().phieu[id - 1])); S.t.edit.open = S.t.edit.open || {}; S.t.dirty = false; editor(); scrollTo(0, 0); },
+  importDemo: b => run(async () => {
+    if (!await ask('Dữ liệu lớp học và phiếu trên Google Sheet sẽ được thay bằng dữ liệu bản thử trên máy này. Tiếp tục?', 'Chép lên')) return;
+    try { CORE.handle(localStore, { action: 'ping' }); } catch (e) {}
+    const classes = (localStore.get('classes') || []).map(c => { const st = c.students.filter(x => !/\(HS thử\)/.test(x.name)); st.forEach((x, i) => x.stt = i + 1); return Object.assign({}, c, { students: st }); });
+    const phieu = []; for (let i = 1; i <= CORE.N; i++) { const p = localStore.get('phieu:' + i); if (p) phieu.push(p); }
+    const st = localStore.get('settings') || {}; delete st.pass;
+    await api('t.importAll', { pass: S.t.pass, classes, phieu, settings: st });
+    LS.del('ch11:db:classes'); await tReload(); S.t.cls = D().classes[0]?.id; toast('Đã chép lên Google Sheet.'); tView();
+  }, b),
   xls: b => run(exportXls, b),
   pdf: b => run(() => exportPdf([b.dataset.code]), b),
   pdfAll: b => run(() => exportPdf(cls().students.map(s => s.code)), b)

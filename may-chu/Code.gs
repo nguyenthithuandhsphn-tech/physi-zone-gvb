@@ -321,6 +321,16 @@ var CORE = (function () {
         st.keys('sub:').forEach(function (k) { out.subs[k] = st.get(k); });
         out.honors = {}; st.keys('honor:').forEach(function (k) { out.honors[k.slice(6)] = st.get(k); });
         return out;
+      case 't.importAll':
+        if (req.classes) st.set('classes', req.classes);
+        if (req.settings) { ['matrix', 'missing', 'showKey', 'honorP', 'honorT', 'teacher', 'school'].forEach(function (k) { if (req.settings[k] !== undefined) settings[k] = req.settings[k]; }); st.set('settings', settings); }
+        (req.phieu || []).forEach(function (x) {
+          if (!x || !(x.id >= 1 && x.id <= N)) return;
+          x.chap = PLAN[x.id - 1].chap; x.fmt = PLAN[x.id - 1].fmt;
+          if (x.approved && !validate(x, settings.matrix).ok) x.approved = false;
+          st.set('phieu:' + x.id, x);
+        });
+        return { ok: true };
       case 't.saveClasses':
         st.set('classes', req.classes); return { ok: true };
       case 't.savePhieu':
