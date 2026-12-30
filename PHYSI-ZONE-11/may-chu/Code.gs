@@ -68,9 +68,13 @@ var CORE = (function () {
   /* Hai dạng phiếu: 'on' = phiếu ôn bài (18 câu, 20 phút); 'tn' = đề theo cấu trúc thi tốt nghiệp THPT từ 2025 (28 câu, 50 phút) */
   var FMT = {
     on: { NEED: NEED, PTS: PTS, total: 18, minutes: 20, levels: ['B', 'H'], name: 'Phiếu ôn bài' },
-    tn: { NEED: { mc: 18, tf: 4, sa: 6 }, PTS: { mc: 0.25, tf: 0, sa: 0.25 }, TF: [0, 0.1, 0.25, 0.5, 1], total: 28, minutes: 50, levels: ['B', 'H', 'V'], name: 'Đề theo cấu trúc thi tốt nghiệp THPT' }
+    tn: { NEED: { mc: 18, tf: 4, sa: 6 }, PTS: { mc: 0.25, tf: 0, sa: 0.25 }, TF: [0, 0.1, 0.25, 0.5, 1], total: 28, minutes: 50, levels: ['B', 'H', 'V'], name: 'Đề theo cấu trúc thi tốt nghiệp THPT' },
+    /* Đề 3 mức độ theo từng bài SGK (mỗi đề 10 điểm) */
+    tb: { NEED: { mc: 12, tf: 2, sa: 4 }, PTS: { mc: 0.5, tf: 0.25, sa: 0.5 }, total: 18, minutes: 20, levels: ['B', 'H', 'V'], name: 'Đề mức Trung bình', rec: { B: 12, H: 6, V: 0 } },
+    kha: { NEED: { mc: 10, tf: 3, sa: 6 }, PTS: { mc: 0.4, tf: 0, sa: 0.5 }, TF: [0, 0.1, 0.25, 0.5, 1], total: 19, minutes: 30, levels: ['B', 'H', 'V'], name: 'Đề mức Khá', rec: { B: 3, H: 10, V: 6 } },
+    gioi: { NEED: { mc: 8, tf: 4, sa: 8 }, PTS: { mc: 0.25, tf: 0, sa: 0.5 }, TF: [0, 0.1, 0.25, 0.5, 1], total: 20, minutes: 45, levels: ['B', 'H', 'V'], name: 'Đề mức Giỏi', rec: { B: 1, H: 8, V: 11 } }
   };
-  function fmtOf(p) { return FMT[p && p.fmt === 'tn' ? 'tn' : 'on']; }
+  function fmtOf(p) { return FMT[p && FMT[p.fmt] ? p.fmt : 'on']; }
   var BOOK = 'https://nguyenthithuandhsphn-tech.github.io/Song_11/';
   var CHAPS = [
     { n: 1, tab: 'Chương I', sub: 'Dao động', name: 'Chương I. Dao động', lessons: [
@@ -119,6 +123,21 @@ var CORE = (function () {
   CHAPS.forEach(function (ch) { ch.lessons.forEach(function (l) { PLAN.push({ id: PLAN.length + 1, chap: ch.n, fmt: ch.fmt || 'on', lesson: l }); }); });
   var N = PLAN.length; /* 35 phiếu */
   var LESSONS = PLAN.map(function (x) { return x.lesson; });
+  /* Bộ đề 3 mức độ cho từng bài SGK: số phiếu 101, 102, 103 (Bài 1) … 176, 177, 178 (Bài 26) */
+  var TIERS = [
+    { k: 'tb', name: 'Trung bình' },
+    { k: 'kha', name: 'Khá' },
+    { k: 'gioi', name: 'Giỏi' }
+  ];
+  var BAI = [];
+  CHAPS.forEach(function (ch) { if (ch.fmt) return; ch.lessons.forEach(function (l) { var m = /^Bài (\d+)\./.exec(l); if (m) BAI.push({ n: +m[1], chap: ch.n, lesson: l }); }); });
+  var T0 = 100, TN = BAI.length * 3;
+  function tierPlan(id) {
+    var k = id - T0 - 1; if (!(k >= 0 && k < TN)) return null;
+    var b = BAI[Math.floor(k / 3)], t = TIERS[k % 3];
+    return { id: id, chap: b.chap, fmt: t.k, tier: t.k, bai: b.n, lesson: b.lesson + ' – Đề ' + t.name };
+  }
+  function tierOf(k) { return TIERS.filter(function (t) { return t.k === k; })[0]; }
 
   function code(n) {
     var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
@@ -153,6 +172,12 @@ var CORE = (function () {
       if (!pi) st.set('phieu:' + i, newPhieu(i));
       else if (pi.chap !== PLAN[i - 1].chap || (pi.fmt || 'on') !== PLAN[i - 1].fmt) { pi.chap = PLAN[i - 1].chap; pi.fmt = PLAN[i - 1].fmt; st.set('phieu:' + i, pi); }
     }
+    for (i = T0 + 1; i <= T0 + TN; i++) if (!st.get('phieu:' + i)) st.set('phieu:' + i, newTier(i));
+  }
+  function newTier(id) {
+    var t = tierPlan(id);
+    return { id: id, chap: t.chap, fmt: t.fmt, tier: t.tier, bai: t.bai, lesson: t.lesson, book: BOOK, minutes: FMT[t.fmt].minutes, approved: false,
+      questions: (typeof BANK !== 'undefined' && BANK[id]) ? clone(BANK[id]) : [], open: {}, source: 'A' };
   }
   function newPhieu(i) {
     return { id: i, chap: PLAN[i - 1].chap, fmt: PLAN[i - 1].fmt, lesson: PLAN[i - 1].lesson, book: BOOK, minutes: FMT[PLAN[i - 1].fmt].minutes,
@@ -200,15 +225,29 @@ var CORE = (function () {
     });
   }
 
-  function allPhieu(st) { var a = []; for (var i = 1; i <= N; i++) a.push(st.get('phieu:' + i)); return a; }
+  /* Đề giáo viên tạo thêm: số phiếu từ N + 1 trở đi, danh sách lưu ở khoá 'extras'. */
+  function extras(st) { return st.get('extras') || []; }
+  function allPhieu(st) {
+    var a = [], i; for (i = 1; i <= N; i++) a.push(st.get('phieu:' + i));
+    for (i = T0 + 1; i <= T0 + TN; i++) { var t = st.get('phieu:' + i); if (t) a.push(t); }
+    extras(st).forEach(function (id) { var p = st.get('phieu:' + id); if (p) a.push(p); });
+    return a;
+  }
+  function isExtra(st, id) { return extras(st).indexOf(id) >= 0; }
+  function fixMeta(st, p) {
+    if (p.id >= 1 && p.id <= N) { p.chap = PLAN[p.id - 1].chap; p.fmt = PLAN[p.id - 1].fmt; return true; }
+    var tp = tierPlan(p.id); if (tp) { p.chap = tp.chap; p.fmt = tp.fmt; p.tier = tp.tier; p.bai = tp.bai; return true; }
+    if (isExtra(st, p.id)) { var o = st.get('phieu:' + p.id) || {}; p.chap = o.chap; p.fmt = o.fmt; p.extra = true; return true; }
+    return false;
+  }
 
   /* ----- Kiểm tra phiếu ----- */
   function validate(p, matrix) {
-    var errs = [], cnt = { mc: 0, tf: 0, sa: 0 }, lv = { B: 0, H: 0, V: 0 }, F = fmtOf(p), NEED = F.NEED;
+    var errs = [], cnt = { mc: 0, tf: 0, sa: 0 }, lv = { B: 0, H: 0, V: 0 }, F = fmtOf(p), NEED = F.NEED, LVS = F.levels;
     (p.questions || []).forEach(function (q, i) {
       var n = 'Câu ' + (i + 1);
       cnt[q.type] = (cnt[q.type] || 0) + 1;
-      if (F.levels.indexOf(q.level) >= 0) lv[q.level]++; else errs.push(n + ': chưa có mức độ' + (F.levels.length > 2 ? ' (Biết, Hiểu hoặc Vận dụng).' : ' (Biết hoặc Hiểu).'));
+      if (LVS.indexOf(q.level) >= 0) lv[q.level]++; else errs.push(n + ': chưa có mức độ' + (LVS.length > 2 ? ' (Biết, Hiểu hoặc Vận dụng).' : ' (Biết hoặc Hiểu).'));
       if (!String(q.text || '').trim()) errs.push(n + ': chưa có nội dung.');
       if (q.type === 'mc') {
         if (!q.options || q.options.length !== 4 || q.options.some(function (o) { return !String(o).trim(); })) errs.push(n + ': cần đủ 4 phương án A, B, C, D.');
@@ -224,7 +263,7 @@ var CORE = (function () {
     if (cnt.tf !== NEED.tf) errs.push('Phần II cần ' + NEED.tf + ' câu Đúng/Sai (đang có ' + cnt.tf + ').');
     if (cnt.sa !== NEED.sa) errs.push('Phần III cần ' + NEED.sa + ' câu trả lời ngắn (đang có ' + cnt.sa + ').');
     if (matrix && F === FMT.on && (lv.B !== matrix.B || lv.H !== matrix.H)) errs.push('Ma trận yêu cầu ' + matrix.B + ' Biết – ' + matrix.H + ' Hiểu (đang có ' + lv.B + ' Biết – ' + lv.H + ' Hiểu).');
-    return { ok: errs.length === 0, errs: errs, cnt: cnt, lv: lv, need: NEED, total: F.total, tn: F === FMT.tn };
+    return { ok: errs.length === 0, errs: errs, cnt: cnt, lv: lv, need: NEED, total: F.total, tn: F !== FMT.on, rec: F.rec || null, F: F };
   }
 
   /* ----- Chấm điểm ----- */
@@ -287,7 +326,7 @@ var CORE = (function () {
       score: sub.score, submittedAt: sub.submittedAt, detail: sub.detail, showKey: !!showKey,
       questions: p.questions.map(function (q) {
         var o = publicQ(q);
-        if (showKey) { o.key = q.key; o.explain = q.explain; }
+        if (showKey) { o.key = q.key; o.explain = q.explain; if (q.warn) o.warn = q.warn; }
         return o;
       })
     };
@@ -325,8 +364,8 @@ var CORE = (function () {
         if (req.classes) st.set('classes', req.classes);
         if (req.settings) { ['matrix', 'missing', 'showKey', 'honorP', 'honorT', 'teacher', 'school'].forEach(function (k) { if (req.settings[k] !== undefined) settings[k] = req.settings[k]; }); st.set('settings', settings); }
         (req.phieu || []).forEach(function (x) {
-          if (!x || !(x.id >= 1 && x.id <= N)) return;
-          x.chap = PLAN[x.id - 1].chap; x.fmt = PLAN[x.id - 1].fmt;
+          if (!x || !(x.id >= 1)) return;
+          if (!fixMeta(st, x)) { var e2 = extras(st); e2.push(x.id); st.set('extras', e2); x.extra = true; }
           if (x.approved && !validate(x, settings.matrix).ok) x.approved = false;
           st.set('phieu:' + x.id, x);
         });
@@ -335,10 +374,26 @@ var CORE = (function () {
         st.set('classes', req.classes); return { ok: true };
       case 't.savePhieu':
         p = req.phieu;
-        if (!(p.id >= 1 && p.id <= N)) throw new Error('Số phiếu không hợp lệ.');
-        p.chap = PLAN[p.id - 1].chap; delete p.week;
+        if (!fixMeta(st, p)) throw new Error('Số phiếu không hợp lệ.');
+        delete p.week;
         if (p.approved && !validate(p, settings.matrix).ok) p.approved = false;
         st.set('phieu:' + p.id, p); return { ok: true, phieu: p };
+      case 't.addPhieu':
+        var ch = CHAPS.filter(function (x) { return x.n === +req.chap; })[0];
+        if (!ch) throw new Error('Chương không hợp lệ.');
+        var fm = req.fmt === 'tn' ? 'tn' : 'on', ex = extras(st), nid = Math.max.apply(null, [N].concat(ex)) + 1;
+        if (nid > T0 && nid <= T0 + TN) nid = T0 + TN + 1;
+        p = { id: nid, chap: ch.n, fmt: fm, extra: true, lesson: String(req.lesson || '').trim() || ('Đề ôn tập bổ sung – ' + ch.name), book: BOOK,
+          minutes: +req.minutes || FMT[fm].minutes, approved: false, questions: [], open: {}, source: 'B' };
+        ex.push(nid); st.set('extras', ex); st.set('phieu:' + nid, p);
+        return { ok: true, phieu: p };
+      case 't.delPhieu':
+        var did = +req.id;
+        if (!isExtra(st, did)) throw new Error('Chỉ xoá được đề giáo viên tạo thêm.');
+        var used = st.keys('sub:').some(function (k) { return k.split(':')[2] === String(did) && Object.keys(st.get(k) || {}).length; });
+        if (used) throw new Error('Đề đã có học sinh làm, không xoá được. Hãy đóng đề với các lớp.');
+        st.set('extras', extras(st).filter(function (x) { return x !== did; })); st.set('phieu:' + did, null);
+        return { ok: true };
       case 't.saveSettings':
         var ns = req.settings; ns.pass = req.newPass ? String(req.newPass) : settings.pass; ns.ver = settings.ver;
         st.set('settings', ns); return { ok: true };
@@ -357,8 +412,8 @@ var CORE = (function () {
         var list = allPhieu(st).map(function (p) {
           var sb = (st.get('sub:' + c.id + ':' + p.id) || {})[norm(s.code)];
           var stt = stateFor(p, c, settings, sb, st.now());
-          if (stt === 'hidden') return { id: p.id, chap: p.chap, lesson: p.lesson, state: 'hidden' };
-          return { id: p.id, chap: p.chap, fmt: p.fmt || 'on', n: (p.questions || []).length, lesson: p.lesson, book: p.book, minutes: p.minutes, state: stt, due: p.assign && p.assign[c.id] ? p.assign[c.id].due || null : null,
+          if (stt === 'hidden') return { id: p.id, chap: p.chap, tier: p.tier, bai: p.bai, lesson: p.lesson, state: 'hidden' };
+          return { id: p.id, chap: p.chap, tier: p.tier, bai: p.bai, fmt: p.fmt || 'on', n: (p.questions || []).length, lesson: p.lesson, book: p.book, minutes: p.minutes, state: stt, due: p.assign && p.assign[c.id] ? p.assign[c.id].due || null : null,
             score: sb && sb.submittedAt ? sb.score : null, startedAt: sb ? sb.startedAt : null };
         }).filter(Boolean);
         return { student: s, cls: { id: c.id, name: c.name, code: c.code }, list: list, missing: settings.missing, honors: st.get('honor:' + c.id) || [] };
@@ -395,7 +450,7 @@ var CORE = (function () {
     throw new Error('Yêu cầu không hợp lệ: ' + a);
   }
 
-  return { handle: handle, validate: validate, grade: grade, parseNum: parseNum, PTS: PTS, NEED: NEED, LESSONS: LESSONS, CHAPS: CHAPS, PLAN: PLAN, FMT: FMT, fmtOf: fmtOf, N: N, BOOK: BOOK, norm: norm, code: code };
+  return { handle: handle, validate: validate, grade: grade, parseNum: parseNum, PTS: PTS, NEED: NEED, LESSONS: LESSONS, CHAPS: CHAPS, PLAN: PLAN, TIERS: TIERS, BAI: BAI, T0: T0, TN: TN, tierPlan: tierPlan, tierOf: tierOf, FMT: FMT, fmtOf: fmtOf, N: N, BOOK: BOOK, norm: norm, code: code };
 })();
 /* ===== HẾT CORE ===== */
 
